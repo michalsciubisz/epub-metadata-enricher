@@ -4,8 +4,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Timer
 
-from calibre_sync import BookFolderInUse, sync_request
-from metadata import extract
+from tools.book_sources import GoodreadsUnavailable, extract_request
+from tools.calibre_sync import BookFolderInUse, sync_request
 
 UI = Path(__file__).resolve().parent / "calibre-ui"
 ASSETS = {
@@ -16,7 +16,6 @@ ASSETS = {
     "/logo.png": ("../graphics/logo.png", "image/png"),
     "/favicon.ico": ("../graphics/logo.png", "image/png"),
 }
-INPUTS = ("lc-url", "lc-html", "gr-url", "gr-html")
 MAX_BYTES = 32 * 1024 * 1024
 
 
@@ -79,20 +78,20 @@ class Handler(BaseHTTPRequestHandler):
                 data = sync_request(payload, save=self.path.endswith("/save"))
                 self.send_json(200, data)
                 return
-            if any(not isinstance(payload.get(key), str) for key in INPUTS):
-                raise ValueError("Brakuje pól formularza.")
-            fields, warning = extract(*(payload[key] for key in INPUTS))
+            data = extract_request(payload)
         except (json.JSONDecodeError, UnicodeDecodeError):
             self.send_json(400, {"error": "Nie udało się odczytać danych formularza."})
         except BookFolderInUse as error:
             self.send_json(409, {"error": str(error), "code": "book_folder_in_use"})
+        except GoodreadsUnavailable as error:
+            self.send_json(429 if error.retry_after else 400, {"error": str(error), **error.details()})
         except ValueError as error:
             self.send_json(400, {"error": str(error)})
         except Exception:
             self.log_error("Błąd parsera metadanych")
             self.send_json(500, {"error": "Nie udało się przeanalizować HTML."})
         else:
-            self.send_json(200, {"fields": fields, "warning": warning})
+            self.send_json(200, data)
 
 
 def main():

@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Metadane do Calibre",
+  "version": "1.0.0",
+  "description": "Odczytuje otwarte wydania książek dla lokalnej aplikacji Metadane do Calibre.",
+  "permissions": [
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://goodreads.com/*",
+    "https://www.goodreads.com/*",
+    "https://lubimyczytac.pl/*",
+    "https://www.lubimyczytac.pl/*"
+  ],
+  "background": {
+    "service_worker": "capture.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://127.0.0.1/*"
+      ],
+      "js": [
+        "bridge.js"
+      ]
+    }
+  ]
+}

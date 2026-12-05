@@ -6,6 +6,10 @@ from urllib.parse import urlsplit, urlunsplit
 from bs4 import BeautifulSoup
 
 
+GOODREADS = ("goodreads.com", r"/book/show/([0-9]+)(?:[.\-][^/]+)?/?", "Goodreads")
+LUBIMYCZYTAC = ("lubimyczytac.pl", r"/ksiazka/([0-9]+)(?:/[^/]+)?/?", "Lubimyczytać")
+
+
 def book_url(value, domain, pattern, label):
     if not value.strip():
         return "", ""
@@ -203,10 +207,8 @@ def goodreads_metadata(soup, book_id):
 
 
 def extract(lubimy_url, lubimy_html, goodreads_url, goodreads_html):
-    lc_url, _ = book_url(lubimy_url, "lubimyczytac.pl", r"/ksiazka/([0-9]+)(?:/[^/]+)?/?",
-                         "Lubimyczytać")
-    gr_url, gr_id = book_url(goodreads_url, "goodreads.com",
-                            r"/book/show/([0-9]+)(?:[.\-][^/]+)?/?", "Goodreads")
+    lc_url, _ = book_url(lubimy_url, *LUBIMYCZYTAC)
+    gr_url, gr_id = book_url(goodreads_url, *GOODREADS)
     if not any((lc_url, gr_url, lubimy_html.strip(), goodreads_html.strip())):
         raise ValueError("Wklej co najmniej jeden adres lub fragment HTML.")
     lc = lubimy_metadata(BeautifulSoup(lubimy_html, "html.parser"))

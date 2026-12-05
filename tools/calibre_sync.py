@@ -10,7 +10,7 @@ from pathlib import Path
 from threading import Lock
 from xml.etree import ElementTree as ET
 
-from metadata import publication_month
+from tools.metadata import publication_month
 
 NS = {"opf": "http://www.idpf.org/2007/opf", "dc": "http://purl.org/dc/elements/1.1/"}
 OPF = "{" + NS["opf"] + "}"

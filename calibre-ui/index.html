@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Metadane do Calibre</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <header class="top">
+        <div class="brand">
+            <img class="logo" src="logo.png" alt="">
+            <strong data-en="Metadata">Metadane</strong>
+        </div>
+        <div class="header-actions">
+            <label class="sr-only" for="language" data-en="Interface language">Język interfejsu</label>
+            <select id="language" class="quiet">
+                <option value="pl">Polski</option>
+                <option value="en">English</option>
+            </select>
+            <button id="theme" class="quiet" type="button" aria-pressed="false" data-en="◐ Theme">◐ Motyw</button>
+        </div>
+    </header>
+    <main>
+        <div class="intro">
+            <div>
+                <h1 data-en="Metadata for Calibre">Metadane do Calibre</h1>
+                <p data-en="Extract edition details and copy selected fields to Calibre.">Wczytaj dane wydania i skopiuj wybrane pola do Calibre.</p>
+            </div>
+        </div>
+        <section class="panel sources" aria-labelledby="sources-heading">
+            <div class="sectionhead">
+                <div>
+                    <h2 id="sources-heading" data-en="Data sources">Źródła danych</h2>
+                    <p data-en="Paste the URL and HTML of the specific edition. Goodreads alone is enough.">Wklej URL oraz HTML konkretnego wydania. Możesz użyć samego Goodreads.</p>
+                </div>
+            </div>
+            <div class="sourcegrid">
+                <article class="source">
+                    <div class="sourcehead">
+                        <span class="sourceicon lc" aria-hidden="true">L</span>
+                        <strong>Lubimyczytać</strong>
+                        <span class="muted mini" data-en="Optional">Opcjonalne</span>
+                    </div>
+                    <label for="lc-url" data-en="Book URL">URL książki</label>
+                    <input id="lc-url" type="url" placeholder="https://lubimyczytac.pl/ksiazka/…">
+                    <label for="lc-html" data-en="Page HTML or snippet">HTML strony lub fragment</label>
+                    <textarea id="lc-html" class="code" spellcheck="false" wrap="off" placeholder="Wklej kod HTML…" data-placeholder-en="Paste HTML…"></textarea>
+                    <div class="sourcefoot">
+                        <span id="lc-count">0 znaków</span>
+                        <a id="lc-images" class="textbtn image-search" target="_blank" rel="noopener noreferrer" data-en="Search images" hidden>Szukaj obrazów</a>
+                        <button class="textbtn" data-source="lc" type="button" data-en="Clear">Wyczyść</button>
+                    </div>
+                </article>
+                <article class="source">
+                    <div class="sourcehead">
+                        <span class="sourceicon gr" aria-hidden="true">g</span>
+                        <strong>Goodreads</strong>
+                    </div>
+                    <label for="gr-url" data-en="Book URL">URL książki</label>
+                    <input id="gr-url" type="url" placeholder="https://www.goodreads.com/book/show/…">
+                    <label for="gr-html" data-en="Page HTML or snippet">HTML strony lub fragment</label>
+                    <textarea id="gr-html" class="code" spellcheck="false" wrap="off" placeholder="Wklej kod HTML…" data-placeholder-en="Paste HTML…"></textarea>
+                    <div class="sourcefoot">
+                        <span id="gr-count">0 znaków</span>
+                        <a id="gr-images" class="textbtn image-search" target="_blank" rel="noopener noreferrer" data-en="Search images" hidden>Szukaj obrazów</a>
+                        <button class="textbtn" data-source="gr" type="button" data-en="Clear">Wyczyść</button>
+                    </div>
+                </article>
+            </div>
+            <div class="actions">
+                <span class="muted mini" id="status" role="status"></span>
+                <button class="primary" id="extract" type="button"><span data-en="Extract metadata">Wyciągnij dane</span> <span aria-hidden="true">→</span></button>
+            </div>
+        </section>
+        <section class="panel results" id="results" aria-labelledby="results-heading" hidden>
+            <div class="sectionhead">
+                <div>
+                    <h2 id="results-heading" data-en="Fields to copy to Calibre">Pola do wklejenia w Calibre</h2>
+                    <p data-en="Review the edition details. You can edit any field before copying it.">Sprawdź dane wydania. Każde pole możesz edytować przed skopiowaniem.</p>
+                </div>
+            </div>
+            <div class="book">
+                <div class="bookicon" aria-hidden="true">▤</div>
+                <div>
+                    <h3 id="book-title"></h3>
+                    <span id="book-sub"></span>
+                </div>
+            </div>
+            <div id="fields" class="fieldgroups"></div>
+        </section>
+        <section class="panel" aria-labelledby="sync-heading">
+            <div class="sectionhead">
+                <div>
+                    <h2 id="sync-heading" data-en="Save to Calibre">Zapis do Calibre</h2>
+                    <p data-en="Enter the book folder in your Calibre library and choose what to update.">Podaj folder książki w bibliotece Calibre i wybierz, co chcesz zaktualizować.</p>
+                </div>
+            </div>
+            <label for="opf-path" data-en="Book folder path">Ścieżka do folderu książki</label>
+            <input id="opf-path" type="text" spellcheck="false" placeholder="C:\Calibre Library\Autor\Książka (27)">
+            <div class="actions">
+                <span id="sync-status" class="muted mini" role="status"></span>
+                <button class="quiet" id="sync-load" type="button" data-en="Load from Calibre">Wczytaj z Calibre</button>
+            </div>
+            <div id="sync-review" hidden>
+                <h3 id="sync-book"></h3>
+                <section class="covers" aria-labelledby="cover-heading">
+                    <h3 id="cover-heading" data-en="Book cover">Okładka</h3>
+                    <div class="cover-grid">
+                        <div>
+                            <h4 data-en="Current cover">Obecna okładka</h4>
+                            <button id="current-cover-button" class="cover-zoom" type="button" aria-haspopup="dialog" hidden>
+                                <span class="sr-only" data-en="Enlarge current cover">Powiększ obecną okładkę</span>
+                                <img id="current-cover" alt="">
+                            </button>
+                            <p id="current-cover-size" class="mini cover-size" hidden></p>
+                            <p id="no-cover" class="mini" data-en="No JPG cover">Brak okładki JPG</p>
+                        </div>
+                        <div>
+                            <label for="cover-file" data-en="Replacement JPG">Nowa okładka JPG</label>
+                            <input id="cover-file" type="file" accept=".jpg,.jpeg,image/jpeg">
+                            <button id="new-cover-button" class="cover-zoom" type="button" aria-haspopup="dialog" hidden>
+                                <span class="sr-only" data-en="Enlarge replacement cover">Powiększ nową okładkę</span>
+                                <img id="new-cover" alt="">
+                            </button>
+                            <p id="new-cover-size" class="mini cover-size" hidden></p>
+                            <p id="cover-status" class="mini" role="status"></p>
+                        </div>
+                    </div>
+                </section>
+                <div id="sync-fields"></div>
+                <div class="actions">
+                    <p class="mini" data-en="Empty proposals are skipped. A month-only date is saved as the first day of that month.">Puste propozycje są pomijane. Data z samym miesiącem i rokiem zostanie zapisana jako pierwszy dzień miesiąca.</p>
+                    <button class="primary" id="sync-save" type="button" data-en="Save selected changes">Zapisz wybrane zmiany</button>
+                </div>
+            </div>
+        </section>
+    </main>
+    <dialog id="cover-dialog" class="cover-dialog" aria-labelledby="cover-dialog-title">
+        <header class="cover-dialog-bar">
+            <div>
+                <h2 id="cover-dialog-title" data-en="Cover preview">Podgląd okładki</h2>
+                <p id="cover-dialog-size" class="mini"></p>
+            </div>
+            <div class="cover-dialog-actions">
+                <button id="cover-scale" class="quiet" type="button" aria-pressed="false" data-en="Actual size (100%)">Rozmiar rzeczywisty (100%)</button>
+                <form method="dialog">
+                    <button class="quiet" type="submit" data-en="Close" autofocus>Zamknij</button>
+                </form>
+            </div>
+        </header>
+        <div class="cover-stage">
+            <img id="cover-large" alt="">
+        </div>
+    </dialog>
+    <div id="toast" role="status"></div>
+</body>
+</html>
+

@@ -2,3 +2,6 @@ __pycache__/
 venv/
 *.pyc
 tests/
+
+/.metadata-filler-settings.json
+/.metadata-filler-settings.json.*

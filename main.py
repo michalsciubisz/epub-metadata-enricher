@@ -6,8 +6,12 @@ from threading import Timer
 
 from tools.book_sources import GoodreadsUnavailable, extract_request
 from tools.calibre_sync import BookFolderInUse, sync_request
+from tools.library_report import DEFAULT_FIELD, LIBRARY_ROOT, library_report
+
+from tools.library_settings import read_library_root, save_library_root
 
 UI = Path(__file__).resolve().parent / "calibre-ui"
+SETTINGS_FILE = UI.parent / ".metadata-filler-settings.json"
 ASSETS = {
     "/": ("index.html", "text/html"),
     "/index.html": ("index.html", "text/html"),
@@ -46,6 +50,14 @@ class Handler(BaseHTTPRequestHandler):
         if not self.is_local():
             self.send_error(403)
             return
+        if self.path == "/api/calibre/settings":
+            try:
+                root = read_library_root(SETTINGS_FILE, LIBRARY_ROOT)
+            except ValueError as error:
+                self.send_json(400, {"error": str(error)})
+            else:
+                self.send_json(200, {"library_root": str(root)})
+            return
         asset = ASSETS.get(self.path)
         if asset is None:
             self.send_error(404)
@@ -57,7 +69,10 @@ class Handler(BaseHTTPRequestHandler):
         if not self.is_local():
             self.send_error(403)
             return
-        if self.path not in ("/api/extract", "/api/calibre/read", "/api/calibre/save"):
+        if self.path not in (
+            "/api/extract", "/api/calibre/read", "/api/calibre/save",
+            "/api/calibre/report", "/api/calibre/settings",
+        ):
             self.send_error(404)
             return
         if self.headers.get_content_type() != "application/json":
@@ -74,6 +89,15 @@ class Handler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(length))
             if not isinstance(payload, dict):
                 raise ValueError("Brakuje pól formularza.")
+            if self.path == "/api/calibre/settings":
+                root = save_library_root(SETTINGS_FILE, payload.get("library_root"))
+                self.send_json(200, {"library_root": str(root)})
+                return
+            if self.path == "/api/calibre/report":
+                root = read_library_root(SETTINGS_FILE, LIBRARY_ROOT)
+                report = library_report(root, payload.get("field", DEFAULT_FIELD))
+                self.send_json(200, {**report, "library_root": str(root)})
+                return
             if self.path != "/api/extract":
                 data = sync_request(payload, save=self.path.endswith("/save"))
                 self.send_json(200, data)

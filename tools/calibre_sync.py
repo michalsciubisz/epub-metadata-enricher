@@ -72,7 +72,7 @@ def write_fields():
 
     from calibre.ebooks.metadata.book.base import field_from_string
     from calibre.library import db
-    from PIL import Image
+    from PIL import Image, ImageOps
     from calibre.utils.lock import singleinstance
 
     request = json.load(sys.stdin.buffer)
@@ -89,11 +89,24 @@ def write_fields():
             if cover:
                 try:
                     with Image.open(BytesIO(cover)) as image:
-                        if image.format != "JPEG" or not (0 < image.width * image.height <= 40_000_000):
+                        if image.format not in ("JPEG", "WEBP") or not (0 < image.width * image.height <= 40_000_000):
                             raise ValueError()
                         image.load()
+                        if image.format == "WEBP":
+                            frame = ImageOps.exif_transpose(image).convert("RGBA")
+                            background = Image.new("RGB", frame.size, "white")
+                            background.paste(frame, mask=frame.getchannel("A"))
+                            for quality, subsampling in ((95, 0), (90, 2), (80, 2), (65, 2)):
+                                output = BytesIO()
+                                background.save(output, "JPEG", quality=quality, subsampling=subsampling,
+                                                icc_profile=frame.info.get("icc_profile"))
+                                if output.tell() <= request["max_cover_bytes"]:
+                                    cover = output.getvalue()
+                                    break
+                            else:
+                                raise SystemExit("Okładka po konwersji do JPG przekracza 10 MiB.")
                 except (OSError, ValueError, Image.DecompressionBombError):
-                    raise SystemExit("Nieprawidłowy JPEG lub rozdzielczość większa niż 40 megapikseli.")
+                    raise SystemExit("Nieprawidłowy JPG lub WebP albo rozdzielczość większa niż 40 megapikseli.")
             changes = []
             for field, raw in request["fields"].items():
                 if field == "series_index":
@@ -108,6 +121,7 @@ def write_fields():
             if cover:
                 cache.set_cover({book_id: cover})
                 print(base64.b64encode(cache.cover(book_id)).decode("ascii"))
+        cache.dump_metadata([book_id])
     finally:
         library.close()
 
@@ -117,7 +131,7 @@ write_fields()
 
 def save_fields(library, book_id, uuid, changes, cover=""):
     payload = {"library": str(library), "id": int(book_id), "uuid": uuid,
-               "fields": changes, "cover": cover}
+               "fields": changes, "cover": cover, "max_cover_bytes": MAX_COVER_BYTES}
     output = run_calibre("calibre-debug", ["-c", WRITE_FIELDS], json.dumps(payload).encode("utf-8"))
     return output.decode("ascii").strip() if cover else ""
 
@@ -138,13 +152,14 @@ def cover_bytes(folder, package):
 
 def replacement_cover(value):
     if not isinstance(value, str) or len(value) > 4 * ((MAX_COVER_BYTES + 2) // 3):
-        raise ValueError("Okładka musi być plikiem JPG o rozmiarze do 10 MiB.")
+        raise ValueError("Okładka musi być plikiem JPG lub WebP o rozmiarze do 10 MiB.")
     try:
         data = base64.b64decode(value, validate=True)
     except (ValueError, binascii.Error) as error:
-        raise ValueError("Nie udało się odczytać okładki JPG.") from error
-    if value and (len(data) > MAX_COVER_BYTES or not data.startswith(JPEG_HEADER)):
-        raise ValueError("Okładka musi być plikiem JPG o rozmiarze do 10 MiB.")
+        raise ValueError("Nie udało się odczytać pliku okładki.") from error
+    is_webp = data.startswith(b"RIFF") and data[8:12] == b"WEBP"
+    if value and (len(data) > MAX_COVER_BYTES or not (data.startswith(JPEG_HEADER) or is_webp)):
+        raise ValueError("Okładka musi być plikiem JPG lub WebP o rozmiarze do 10 MiB.")
     return value
 
 
@@ -202,7 +217,7 @@ def live_record(library, book_id, uuid):
     return record
 
 
-def describe(book_id, record, cover=b""):
+def metadata_values(record):
     def texts(tag):
         return [(node.text or "").strip() for node in record.findall("dc:" + tag, NS)]
 
@@ -232,6 +247,11 @@ def describe(book_id, record, cover=b""):
             values[label] = ", ".join(map(str, value)) if isinstance(value, list) else (
                 "" if value is None else str(value)
             )
+    return values
+
+
+def describe(book_id, record, cover=b""):
+    values = metadata_values(record)
     # Compare the live state, including UUID, to the state reviewed in the browser.
     revision = hashlib.sha256(ET.tostring(record) + cover).hexdigest()
     return {"id": book_id, "current": values, "revision": revision,

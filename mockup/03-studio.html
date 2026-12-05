@@ -1,0 +1,939 @@
+<!doctype html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8">
+    <meta name="calibre-metadata-app" content="1">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Metadane do Calibre</title>
+    
+    <style>/* Zmień te zmienne, aby szybko iterować nad paletą i geometrią. */
+:root{color-scheme:light;--bg:#f3f5f8;--surface:#fff;--soft:#f7f8fb;--text:#202b3c;--muted:#667389;--line:#dce2eb;--accent:#4f46d8;--accent-soft:#eeedff;--success:#14765d;--success-bg:#e7f6ef;--radius:14px;--shadow:0 3px 14px #182b4910;--font:Inter,'Segoe UI',system-ui,sans-serif}
+:root[data-theme=dark]{color-scheme:dark;--bg:#11151e;--surface:#1a2130;--soft:#151b27;--text:#e6ebf5;--muted:#a0aec4;--line:#333e51;--accent:#aaa5ff;--accent-soft:#302d50;--success:#83d9b8;--success-bg:#203d35;--shadow:none}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 var(--font)}button,input,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.top{height:68px;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc((100vw - 1200px)/2))}.brand{display:flex;align-items:center;gap:12px}.brand strong{font-size:19px;letter-spacing:-.7px}.brand small{display:block;font-size:9px;letter-spacing:1.6px;color:var(--muted);font-weight:700}.logo{width:39px;height:39px;object-fit:contain;flex-shrink:0}main{max-width:1248px;margin:auto;padding:30px 24px}.intro{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}.eyebrow{font-size:10px;font-weight:750;letter-spacing:1.4px;color:var(--muted)}h1,h2,h3,p{margin:0}h1{font-size:32px;letter-spacing:-1.3px;line-height:1.25;margin:6px 0}p,.muted{color:var(--muted)}.mini{font-size:12px}.tag,.ready{white-space:nowrap;font-size:11px;font-weight:650;border-radius:6px;padding:6px 10px}.tag{border:1px solid var(--line);color:var(--muted)}.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin-bottom:20px}.sectionhead{display:flex;gap:12px;align-items:flex-start;margin-bottom:18px}.sectionhead h2{font-size:18px;letter-spacing:-.4px}.sectionhead p{font-size:12px;margin-top:3px}.step{display:grid;place-items:center;min-width:34px;height:34px;background:var(--accent-soft);color:var(--accent);border-radius:9px;font-weight:750;font-size:12px}.sourcegrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.source{border:1px solid var(--line);border-radius:10px;padding:15px;min-width:0}.sourcehead{display:flex;align-items:center;gap:9px;margin-bottom:13px}.sourcehead .mini{margin-left:auto}.sourceicon{width:27px;height:27px;display:grid;place-items:center;border-radius:7px;font-weight:800;font-size:17px}.lc{background:#fff0d9;color:#9a550b}.gr{background:#eee7dd;color:#69503d;font-family:Georgia,serif}label{display:block;font-size:12px;font-weight:650;margin-bottom:5px}input,textarea{width:100%;border:1px solid var(--line);border-radius:7px;background:var(--soft);color:var(--text);padding:8px 11px;min-width:0}input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}.source input{margin-bottom:12px}.code{font:12px/1.55 Consolas,monospace;min-height:110px;resize:vertical;display:block}.sourcefoot,.actions{display:flex;justify-content:space-between;align-items:center;gap:12px}.sourcefoot{font-size:11px;color:var(--muted);margin-top:7px}.textbtn{border:0;background:none;color:var(--muted);padding:3px 0}.textbtn:hover{color:var(--accent)}.actions{margin-top:17px}.primary,.quiet,.copy{border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);padding:8px 13px;font-weight:600}.primary{background:#4f46d8;border-color:#4f46d8;color:#fff;padding:11px 18px;display:flex;gap:24px;align-items:center}.primary:hover{background:#4038bd}.quiet:hover,.copy:hover{border-color:var(--accent);color:var(--accent)}.ready{margin-left:auto;background:var(--success-bg);color:var(--success)}.book{display:flex;align-items:center;gap:13px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 15px;margin-bottom:20px}.bookicon{width:46px;height:52px;border-radius:7px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:27px}.book h3{font-size:19px;letter-spacing:-.5px}.book span{font-size:12px;color:var(--muted)}.fieldgroups{display:grid;grid-template-columns:1fr 1fr;gap:22px 24px}.group{min-width:0}.group h3{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);padding-bottom:9px;border-bottom:1px solid var(--line);margin-bottom:10px}.group.full{grid-column:1/-1}.field{display:grid;grid-template-columns:118px minmax(0,1fr) 37px;gap:8px;align-items:center;margin-bottom:8px}.field label{margin:0}.field input,.field textarea{font-size:13px}.field textarea{resize:vertical;min-height:90px}.field.long{align-items:start}.field.long label{padding-top:8px}.copy{height:36px;width:37px;padding:8px;display:grid;place-items:center}.copy svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6}.copy.copied{color:var(--success);background:var(--success-bg)}footer{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;padding:0 2px 12px}#toast{position:fixed;bottom:22px;right:22px;background:var(--text);color:var(--surface);padding:12px 18px;border-radius:9px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .15s}#toast.show{opacity:1}@media(max-width:850px){.fieldgroups{grid-template-columns:1fr}.group.full{grid-column:auto}}@media(max-width:620px){main{padding:20px 12px}.top{padding:0 16px}.intro{align-items:flex-start;flex-direction:column}.sourcegrid{grid-template-columns:1fr}.panel{padding:15px}.sectionhead{flex-wrap:wrap}.ready{margin-left:46px}.field{grid-template-columns:100px minmax(0,1fr) 37px}.actions{align-items:stretch;flex-direction:column}.primary{justify-content:space-between}h1{font-size:26px}}
+
+.primary:disabled{opacity:.65;cursor:wait}.bookicon{flex-shrink:0}.book>div:last-child{min-width:0;overflow-wrap:anywhere}#toast{max-width:calc(100vw - 44px)}
+
+
+.header-actions{display:flex;align-items:center;gap:8px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.sync-row{display:grid;grid-template-columns:145px 1fr 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
+.sync-choice{display:flex;align-items:center;gap:8px}.sync-choice input{width:auto}.sync-choice label{margin:0}.sync-label{display:block;margin-bottom:4px}.sync-existing{white-space:pre-wrap;overflow-wrap:anywhere;max-height:120px;overflow:auto}.sync-row textarea{min-height:80px;resize:vertical}#sync-review{margin-top:20px}@media(max-width:620px){.sync-row{grid-template-columns:1fr 1fr}.sync-choice{grid-column:1/-1}}
+
+.image-search{margin-left:auto;text-decoration:underline;text-underline-offset:2px}
+.covers{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0}
+.cover-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:8px}
+.cover-grid h4{font-size:12px;margin:0 0 5px}
+.cover-grid input{max-width:320px}
+.cover-grid img{display:block;width:auto;max-width:100%;height:auto;max-height:210px;margin-top:8px;border-radius:4px}
+.cover-grid img[hidden]{display:none}
+
+.cover-zoom{display:block;max-width:100%;margin-top:8px;padding:0;border:0;border-radius:4px;background:none;cursor:zoom-in}
+.cover-zoom[hidden]{display:none}
+.cover-zoom img{margin-top:0}
+.cover-size{margin-top:5px;font-variant-numeric:tabular-nums}
+.cover-dialog{width:min(920px,calc(100vw - 24px));max-width:none;padding:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.cover-dialog::backdrop{background:#101622b3}
+.cover-dialog-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px}
+.cover-dialog-bar h2{font-size:17px}
+.cover-dialog-actions{display:flex;flex-wrap:wrap;gap:8px}
+.cover-dialog-actions [aria-pressed=true]{background:var(--accent-soft);color:var(--accent)}
+.cover-stage{max-height:68vh;overflow:auto;padding:16px;background:var(--soft);border-top:1px solid var(--line)}
+.cover-stage img{display:block;max-width:100%;max-height:calc(68vh - 32px);width:auto;height:auto;margin:auto}
+.actual-size .cover-stage img{max-width:none;max-height:none}
+
+/* Calibre review: grouped comparison and explicit write selection. */
+[hidden]{display:none!important}
+#sync-panel{--review-columns:minmax(155px,.8fr) minmax(0,1.25fr) minmax(0,1.4fr)}
+.sync-bookbar{padding:14px 16px;background:var(--soft);border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}.sync-bookbar h3{margin-top:4px;font-size:17px}
+.covers{padding:16px;background:var(--soft)}.cover-grid>div{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:12px;min-width:0}.cover-grid img{max-height:180px}.cover-choice,.sync-filter{display:flex;align-items:center;gap:8px;margin:12px 0 0}.cover-choice label{margin:0}.cover-choice input,.sync-filter input,.sync-choice input{width:18px;height:18px;flex-shrink:0;accent-color:var(--accent);cursor:pointer}.sync-choice input:disabled,.cover-choice input:disabled{cursor:default}
+.sync-toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:18px 0 12px}.sync-tools{display:flex;flex-wrap:wrap;gap:6px}.sync-tools button{font-size:12px;padding:7px 10px}.sync-filter{margin:0;width:100%;font-weight:500}.sync-columns,.sync-row{display:grid;grid-template-columns:var(--review-columns);gap:14px;align-items:start}.sync-columns{padding:10px 12px;background:var(--soft);border-radius:7px;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}.sync-group{margin:12px 0 18px}.sync-group h4{margin:0 0 7px;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}.sync-row{border:1px solid var(--line);border-radius:9px;padding:12px;margin:6px 0;background:var(--surface);transition:background .15s,border-color .15s}.sync-row.selected{background:var(--accent-soft);border-color:var(--accent)}.sync-choice{align-items:flex-start;gap:9px}.sync-choice label{font-size:13px;overflow-wrap:anywhere;cursor:pointer}.sync-choice input{margin:2px 0 0}.sync-state{display:inline-block;font-size:11px;color:var(--muted);margin-top:4px}.sync-row[data-state=missing] .sync-state{color:var(--success);font-weight:650}.sync-row[data-state=changed] .sync-state{color:var(--accent);font-weight:650}.sync-existing{padding:8px 0;font-size:13px}.sync-row>label{margin:0}.sync-label{display:none}.sync-row[data-state=same]:not(.selected),.sync-row[data-state=empty]:not(.selected){background:var(--soft)}.sync-row input:not([type=checkbox]),.sync-row textarea{background:var(--surface);font-size:13px;font-weight:500}.sync-row textarea{min-height:100px}.sync-footer{position:sticky;bottom:0;z-index:2;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;box-shadow:0 -4px 20px #182b4910}.sync-footer strong{display:block;margin-bottom:4px}.sync-footer .primary{flex-shrink:0}.sync-footer .primary:disabled,.sync-tools button:disabled{opacity:.5;cursor:not-allowed}#sync-status:not(:empty){padding:10px 12px;background:var(--soft);border-radius:8px;margin-bottom:12px}
+@media(max-width:750px){#sync-panel{--review-columns:minmax(0,1fr) minmax(0,1fr)}.sync-columns{display:none}.sync-choice{grid-column:1/-1}.sync-label{display:block}.sync-footer{align-items:stretch;flex-direction:column}.sync-footer .primary{justify-content:center}}@media(max-width:450px){.cover-grid{grid-template-columns:1fr}.sync-row{gap:8px}.sync-tools{width:100%}.sync-tools button{flex:1 1 auto}}
+
+#gr-status:not(:empty){margin-top:8px;padding:8px 10px;background:var(--soft);border-radius:7px;overflow-wrap:anywhere}
+
+.library-report summary{cursor:pointer}
+.library-report>summary{font-size:18px}
+.report-form,.report-books{margin-top:14px}
+.report-controls,.report-row-actions{display:flex;align-items:end;flex-wrap:wrap;gap:8px 14px}
+.report-controls{margin:10px 0}
+#report-search-label{margin-top:12px}
+.report-books{list-style:none;padding:0;max-height:520px;overflow:auto}
+.report-books:empty{margin:0}
+.report-books li{padding:10px 2px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.report-books input{display:block;margin:4px 0}
+#report-error-paths{overflow-wrap:anywhere}
+
+:root{--bg:#f4f5f2;--surface:#fff;--soft:#f5f6f3;--text:#202823;--muted:#69746e;--line:#e1e6e0;--accent:#356a56;--accent-soft:#e7f1eb;--radius:12px;--shadow:none;font-size:14px} :root[data-theme=dark]{--bg:#141b19;--surface:#1d2723;--soft:#17201d;--text:#e2eae4;--muted:#9aafa3;--line:#35453d;--accent:#91c9ac;--accent-soft:#284638}
+body{font-family:Inter,system-ui,sans-serif}.top{padding:0 28px;height:68px;position:sticky;top:0;z-index:5}.brandmark{background:var(--accent);color:var(--surface);width:35px;height:35px;border-radius:9px;display:grid;place-items:center;font-size:22px}.brand strong{font-size:18px}.demo-tag{font-size:10px;letter-spacing:1px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:4px 7px}.primary{background:var(--accent);border-color:var(--accent);color:white;justify-content:center}.primary:hover{background:var(--accent);filter:brightness(.9)}[data-theme=dark] .primary{color:#15231b}.panel{padding:24px;margin:0 0 18px}.sectionhead h2{font-size:21px}.sectionhead p{font-size:13px}.source{border:0;background:var(--soft);padding:16px}.sourcegrid{gap:12px}input,textarea{background:var(--surface)}.quiet{font-size:12px}.intro{margin-bottom:20px}.intro h1{font-size:30px}.navitem{border:0;background:transparent;color:var(--muted);text-align:left;padding:12px 14px;border-radius:8px;font-weight:650;display:flex;gap:12px;align-items:center}.navitem.active{background:var(--accent-soft);color:var(--accent)}.navitem:disabled{opacity:.45;cursor:default}.navitem b{font-size:16px;min-width:20px}.navitem span{white-space:nowrap}.navlabel{font-size:10px;color:var(--muted);letter-spacing:1.4px;font-weight:700;margin:14px 12px}.shell{min-height:calc(100vh - 68px)}.demo-note{font-size:11px;color:var(--muted);line-height:1.6;padding:14px;border-top:1px solid var(--line)}.sync-row{border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;padding:13px 10px}.sync-row.selected{border-color:var(--line)}.sync-group h4{padding:12px 10px 5px}.sync-toolbar{gap:10px}.sync-filter{width:auto}.sync-footer{bottom:12px}.cover-grid>div{border:0}.covers{background:var(--soft);border:0}.cover-grid img{max-height:160px}.report-books{max-height:none}.report-books li{padding:16px 0}.report-row-actions .textbtn{border:1px solid var(--line);border-radius:6px;padding:5px 8px}.fieldgroups{gap:20px}.field{grid-template-columns:115px minmax(0,1fr) 37px}.view-off{display:none!important}.helper{margin:0 0 16px;font-size:12px;color:var(--muted)}.mini-action{margin:8px 0}.library-report>summary{list-style:none;pointer-events:none}.library-report>summary::-webkit-details-marker{display:none}.library-report>summary strong{font-size:21px}.sync-columns{position:sticky;top:68px;z-index:1}.sourcefoot{justify-content:flex-end}.source input{margin-bottom:4px}.sourcehead{margin-bottom:10px}.navitem:focus-visible{outline:2px solid var(--accent)}
+@media(max-width:780px){.top{padding:0 12px}.demo-tag{display:none}.brand strong{font-size:15px}.panel{padding:15px}.navitem{padding:9px}.navitem b{display:none}.sync-columns{position:static}.field{grid-template-columns:100px minmax(0,1fr) 37px}}
+ :root{--bg:#eef1f7;--surface:#fff;--soft:#f4f6fb;--text:#202940;--muted:#66748c;--line:#dce2ed;--accent:#485bc8;--accent-soft:#e9edff;--radius:9px}.shell{display:grid;grid-template-columns:310px minmax(0,1fr);grid-template-rows:auto 1fr;gap:0}.nav{grid-column:1/-1;display:flex;gap:6px;padding:10px 24px;background:var(--surface);border-bottom:1px solid var(--line)}.navlabel,.demo-note{display:none}.navitem{padding:9px 16px}.navitem b{font-size:13px}.dock{padding:20px 14px;border-right:1px solid var(--line);background:var(--surface);position:sticky;top:68px;align-self:start;max-height:calc(100vh - 68px);overflow:auto}.dock .panel{border:0;padding:0;margin:0}.dock .sourcegrid{display:block}.dock .source{margin-bottom:10px}.dock .actions{flex-direction:column;align-items:stretch}.dock .primary{width:100%}.dock .sectionhead h2{font-size:17px}.dock .sectionhead p{font-size:11px}.dock .sourcehead{flex-wrap:wrap}.dock .sourcehead .mini{font-size:10px}.dock .source label{font-size:11px}.dock .source input{font-size:11px}.dock .helper{display:none}main{max-width:none;width:100%;padding:20px 26px}.intro h1{font-size:26px}.panel{padding:18px}.sync-row{padding:8px 6px;gap:10px}.sync-row input:not([type=checkbox]){padding:7px}.sync-existing{font-size:12px}.sync-group{margin:5px 0 12px}.sync-group h4{background:var(--soft);padding:8px;margin:0}.sync-row .sync-state{font-size:10px}.sync-footer{bottom:0}.covers{margin:8px 0;padding:12px}.covers .cover-grid img{max-height:120px}.sync-toolbar{padding:10px 0}.sync-columns{top:68px}.sync-bookbar{padding:8px 12px}.sync-bookbar h3{font-size:14px}.studio-cover summary{cursor:pointer;font-weight:650;padding:10px 0}.studio-cover[open] summary{border-bottom:1px solid var(--line)}.studio-cover .covers{margin:0}.fieldgroups{grid-template-columns:1fr}.group.full{grid-column:auto}@media(max-width:900px){.shell{display:block}.nav{overflow:auto}.dock{position:static;max-height:none;border:0;padding:14px}.dock .sourcegrid{display:grid;grid-template-columns:1fr 1fr}.dock .actions{flex-direction:row}.dock .primary{width:auto}main{padding:14px}.sync-columns{position:static}}@media(max-width:540px){.dock .sourcegrid{display:block}}</style>
+    
+</head>
+<body data-variant="03-studio">
+    <header class="top">
+        <div class="brand">
+            <span class="brandmark">▤</span>
+            <strong>Review Studio</strong><span class="demo-tag">OFFLINE DEMO</span>
+        </div>
+        <div class="header-actions">
+            <label class="sr-only" for="language" data-en="Interface language">Język interfejsu</label>
+            <select id="language" class="quiet">
+                <option value="pl">Polski</option>
+                <option value="en">English</option>
+            </select>
+            <button id="theme" class="quiet" type="button" aria-pressed="false" data-en="◐ Theme">◐ Motyw</button>
+        </div>
+    </header>
+    <div class="shell"><nav class="nav" aria-label="Nawigacja"><div class="navlabel">PRZESTRZEŃ ROBOCZA</div><button class="navitem" data-view="sources"><b>01</b><span data-en="Sources">Źródła</span></button><button class="navitem" data-view="results"><b>02</b><span data-en="Metadata">Metadane</span></button><button class="navitem" data-view="sync-panel"><b>03</b><span data-en="Compare & save">Porównaj i zapisz</span></button><div class="navlabel">BIBLIOTEKA</div><button class="navitem" data-view="report"><b>▤</b><span data-en="Missing data">Raport braków</span></button><div class="demo-note">PROTOTYP OFFLINE<br>Dane przykładowe. Zapis nie modyfikuje biblioteki.</div></nav><aside class="dock"><section class="panel sources" aria-labelledby="sources-heading">
+            <div class="sectionhead">
+                <div>
+                    <h2 id="sources-heading" data-en="Data sources">Źródła danych</h2>
+                    <p data-en="Paste the links to the specific editions. The app downloads the pages automatically.">Wklej linki do konkretnych wydań. Aplikacja automatycznie pobierze strony.</p>
+                </div>
+            </div>
+            <div class="sourcegrid">
+                <article class="source">
+                    <div class="sourcehead">
+                        <span class="sourceicon lc" aria-hidden="true">L</span>
+                        <strong>Lubimyczytać</strong>
+                        <span class="muted mini" data-en="Optional">Opcjonalne</span>
+                    </div>
+                    <label for="lc-url" data-en="Book URL">URL książki</label>
+                    <input id="lc-url" type="url" placeholder="https://lubimyczytac.pl/ksiazka/…">
+                    <div class="sourcefoot">
+                        <a id="lc-images" class="textbtn image-search" target="_blank" rel="noopener noreferrer" data-en="Search images" hidden>Szukaj obrazów</a>
+                        <button class="textbtn" data-source="lc" type="button" data-en="Clear">Wyczyść</button>
+                    </div>
+                </article>
+                <article class="source">
+                    <div class="sourcehead">
+                        <span class="sourceicon gr" aria-hidden="true">g</span>
+                        <strong>Goodreads</strong>
+                        <span class="muted mini" data-en="Required">Wymagane</span>
+                    </div>
+                    <label for="gr-url" data-en="Book URL">URL książki</label>
+                    <input id="gr-url" aria-describedby="gr-status" type="url" required placeholder="https://www.goodreads.com/book/show/…">
+                    <div class="sourcefoot">
+                        <a id="gr-images" class="textbtn image-search" target="_blank" rel="noopener noreferrer" data-en="Search images" hidden>Szukaj obrazów</a>
+                        <button class="textbtn" data-source="gr" type="button" data-en="Clear">Wyczyść</button>
+                    </div>
+                    <p id="gr-status" class="mini" role="status" hidden></p>
+                </article>
+            </div>
+            <div class="actions">
+                <label for="opf-path" data-en="Path to metadata.opf or the book folder (optional)">Ścieżka do metadata.opf lub folderu książki (opcjonalna)</label>
+            </div>
+            <input id="opf-path" type="text" spellcheck="false" placeholder="C:\Calibre Library\Autor\Książka (27)\metadata.opf">
+            <div class="actions">
+                <span class="muted mini" id="status" role="status"></span>
+                <button class="primary" id="extract" type="button"><span data-en="Load metadata">Wczytaj metadane</span> <span aria-hidden="true">→</span></button>
+            </div>
+        </section>
+        </aside><main>
+        <div class="intro"><div><div class="eyebrow">REVIEW STUDIO / PROTOTYP</div><h1 id="page-title">Źródła danych</h1><p id="page-sub">Dwupanelowy edytor · porównanie na pierwszym planie</p></div></div><div class="panel" id="studio-empty" hidden><h2>Wczytaj wydanie</h2><p>Uzupełnij źródła w panelu po lewej, aby rozpocząć pracę.</p></div><details class="panel library-report">
+            <summary><strong data-en="Missing metadata report">Raport braków metadanych</strong></summary>
+            <form id="report-form" class="report-form">
+                <p class="mini"><code>C:\OtherStuff\Biblioteca</code></p>
+                <div class="report-controls">
+                    <div>
+                        <label for="report-field" data-en="Check field">Sprawdzane pole</label>
+                        <select id="report-field" class="quiet"></select>
+                    </div>
+                    <button class="primary" id="report-scan" type="submit" data-en="Scan library">Skanuj bibliotekę</button>
+                </div>
+            </form>
+            <p id="report-status" class="mini" role="status"></p>
+            <label id="report-search-label" for="report-search" hidden data-en="Filter by title or folder">Filtruj według tytułu lub folderu</label>
+            <input id="report-search" type="search" hidden>
+            <ul id="report-books" class="report-books" aria-label="Książki z brakami"></ul>
+            <details id="report-errors" hidden>
+                <summary data-en="Paths that could not be read">Ścieżki, których nie udało się odczytać</summary>
+                <ul id="report-error-paths"></ul>
+            </details>
+        </details>
+        <section class="panel results" id="results" aria-labelledby="results-heading" hidden>
+            <div class="sectionhead">
+                <div>
+                    <h2 id="results-heading" data-en="Fields to copy to Calibre">Pola do wklejenia w Calibre</h2>
+                    <p data-en="Review the edition details. You can edit any field before copying it.">Sprawdź dane wydania. Każde pole możesz edytować przed skopiowaniem.</p>
+                </div>
+            </div>
+            <div class="book">
+                <div class="bookicon" aria-hidden="true">▤</div>
+                <div>
+                    <h3 id="book-title"></h3>
+                    <span id="book-sub"></span>
+                </div>
+            </div>
+            <div id="fields" class="fieldgroups"></div>
+        </section>
+        <section class="panel" id="sync-panel" aria-labelledby="sync-heading" hidden>
+            <div class="sectionhead">
+                <div>
+                    <h2 id="sync-heading" data-en="Save to Calibre">Zapis do Calibre</h2>
+                    <p data-en="Review the proposed changes and select the fields to save.">Porównaj dane i zaznacz pola do zapisania.</p>
+                </div>
+            </div>
+            <div id="sync-review" hidden>
+                <div class="sync-bookbar"><h3 id="sync-book"></h3></div>
+                <details class="studio-cover"><summary>Okładka · rozwiń porównanie</summary><section class="covers" aria-labelledby="cover-heading">
+                    <h3 id="cover-heading" data-en="Book cover">Okładka</h3>
+                    <div class="cover-grid">
+                        <div>
+                            <h4 data-en="Current cover">Obecna okładka</h4>
+                            <button id="current-cover-button" class="cover-zoom" type="button" aria-haspopup="dialog" hidden>
+                                <span class="sr-only" data-en="Enlarge current cover">Powiększ obecną okładkę</span>
+                                <img id="current-cover" alt="">
+                            </button>
+                            <p id="current-cover-size" class="mini cover-size" hidden></p>
+                            <p id="no-cover" class="mini" data-en="No JPG cover">Brak okładki JPG</p>
+                        </div>
+                        <div>
+                            <label for="cover-file" data-en="Replacement cover (JPG or WebP)">Nowa okładka (JPG lub WebP)</label>
+                            <input id="cover-file" type="file" accept=".jpg,.jpeg,.webp,image/jpeg,image/webp">
+                            <button id="new-cover-button" class="cover-zoom" type="button" aria-haspopup="dialog" hidden>
+                                <span class="sr-only" data-en="Enlarge replacement cover">Powiększ nową okładkę</span>
+                                <img id="new-cover" alt="">
+                            </button>
+                            <p id="new-cover-size" class="mini cover-size" hidden></p>
+                            <div class="cover-choice"><input id="cover-pick" type="checkbox" disabled><label for="cover-pick" data-en="Replace current cover">Nadpisz obecną okładkę</label></div>
+                            <p id="cover-status" class="mini" role="status"></p>
+                        </div>
+                    </div>
+                </section></details>
+                <div class="sync-toolbar">
+                    <div><h3 data-en="Metadata comparison">Porównanie metadanych</h3><p class="mini" id="sync-count" role="status"></p></div>
+                    <div class="sync-tools">
+                        <button class="quiet" id="sync-select-all" type="button" data-en="Select changes">Zaznacz zmiany</button>
+                        <button class="quiet" id="sync-select-missing" type="button" data-en="Fill missing only">Tylko brakujące</button>
+                        <button class="quiet" id="sync-clear" type="button" data-en="Clear selection">Odznacz wszystko</button>
+                    </div>
+                    <label class="sync-filter"><input type="checkbox" id="sync-filter"><span data-en="Show changes only">Pokaż tylko różnice</span></label>
+                </div>
+                <div class="sync-columns" aria-hidden="true"><span data-en="Field / selection">Pole / wybór</span><span data-en="Current in Calibre">Obecnie w Calibre</span><span data-en="Proposed value">Proponowana wartość</span></div>
+                <div id="sync-fields"></div>
+                <p id="sync-empty" class="mini" hidden data-en="No differences to display.">Brak różnic do wyświetlenia.</p>
+                <div class="actions sync-footer">
+                    <div>
+                        <strong id="sync-summary" aria-live="polite"></strong>
+                        <p class="mini" data-en="A month-only date is saved as the first day of that month.">Data z samym miesiącem i rokiem zostanie zapisana jako pierwszy dzień miesiąca.</p>
+                        <p id="sync-status" class="mini" role="status"></p>
+                    </div>
+                    <button class="primary" id="sync-save" type="button" data-en="Save selected changes">Zapisz wybrane zmiany</button>
+                </div>
+            </div>
+        </section>
+    </main></div>
+    <dialog id="cover-dialog" class="cover-dialog" aria-labelledby="cover-dialog-title">
+        <header class="cover-dialog-bar">
+            <div>
+                <h2 id="cover-dialog-title" data-en="Cover preview">Podgląd okładki</h2>
+                <p id="cover-dialog-size" class="mini"></p>
+            </div>
+            <div class="cover-dialog-actions">
+                <button id="cover-scale" class="quiet" type="button" aria-pressed="false" data-en="Actual size (100%)">Rozmiar rzeczywisty (100%)</button>
+                <form method="dialog">
+                    <button class="quiet" type="submit" data-en="Close" autofocus>Zamknij</button>
+                </form>
+            </div>
+        </header>
+        <div class="cover-stage">
+            <img id="cover-large" alt="">
+        </div>
+    </dialog>
+    <div id="toast" role="status"></div>
+<script>const DEMO_FIELDS = {"Tytuł": "Diuna", "Tytuł oryginału": "Dune", "Autorzy": "Frank Herbert", "Tagi": "science fiction, space opera", "Seria": "Kroniki Diuny", "Numer tomu": "1", "Uniwersum": "Diuna", "Liczba stron": "624", "Wydawca": "Rebis", "Data wydania": "2021-09", "Język": "pol", "Ids": "isbn:9788381883291", "Opis": "Na pustynnej planecie Arrakis rozgrywa się walka o kontrolę nad najcenniejszą substancją we wszechświecie. Paul Atryda musi zmierzyć się z przeznaczeniem swojej rodziny. Przykładowy opis do testowania edytora.", "source_titles": {"lc": "Diuna Frank Herbert", "gr": "Dune Frank Herbert"}}; let demoRecord = {"current": {"Tytuł": "Diuna", "Tytuł oryginału": "", "Autorzy": "Frank Herbert", "Tagi": "fantastyka", "Seria": "Kroniki Diuny", "Numer tomu": "1", "Uniwersum": "", "Liczba stron": "", "Wydawca": "Rebis", "Data wydania": "2020", "Język": "pol", "Ids": "", "Opis": "Powieść science fiction Franka Herberta."}, "cover": "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCALQAeADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDyeiiitzlCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigArTtvDuuXlulxa6NqM8DjKSRWrsrfQgYNZlepfCTUr6R9WtnvbhreCyLQxNKxSM56qM4H4VFSTjG6LhFSdmcL/wifiP/AKF/Vf8AwDk/wqpeaNqmnGMX2m3lr5pxH58DJvPoMjnqKvQeJfE9zcRwRa9qrSSMERftsgyScAfeq14i13U57K00XVROdQ0ueXzLiW5812ZiOM89Mdcmi8r2YWjYpf8ACJ+I/wDoX9V/8A5P8KhufDut2cLTXWj6hBEvJeW2dVH4kV6LDrerH4Kz351S9N4L0KLj7Q/mAbl43Zzisj4feKvEM/jGws5dSvLy3uGKSxTytINuCSfmzjGM8elRzys32K5I3S7nn9SQQTXU6QW8Uk00h2pHGpZmPoAOtdB4+s7Sw8c6rb2KqsCyAhU6KxUFgPTDE8Ve8BmPSTqXim4jDx6XDiFW6PPJ8qj8s5q3P3eZEcvvWOSuLae0uHt7mGSGZDh45FKsp9weRUtjpl/qbulhY3N26DLLBE0hUepwOK774tadFLe6d4ksxutdSgXLD+8ACCfqpH/fJritA1G90/Vrf7FeXFt5sqLJ5MrJvG4cHB5FEZc0eZDlHllZlS8sLzTp/IvrSe1mxu8ueMo2PXBpbLTr7U5WisLK4upFXcyQRNIQPUgDpXtnimwsfiBDqen2wWLXtHlZYwTzInp9D+h9jz4zY3mo6PqBFtc3VlOG8uTypGjbrypxg9R09qmFTnXmOcOV+QXmh6tp6I97pd7bK7bEaa3dAzegyOTVn/hE/Ef/AEL+q/8AgHJ/hW38StSv5PGuo2j3ty1tBMrRQtKxSM7Byq5wDyeldLBrWrv8F5r4anfNe/bQiz+e5kxuXgNnP4UOcuVPuNQjdrseZWul6hfXL21nY3NxPGCXihhZ2UA4OQBkcnFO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AKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAoorSHh7Wms/ti6PqBtdnmecLZ9mzGd27GMY5zQ2kOxm0Vfh0PVrmyN7Bpd7LaAFjOlu7R4HU7gMcYOfpUsPhrXrmBJ4NE1KWKRQySJaSMrA9CCByKXMgszLoqze6dfabIsd9ZXFq7DIWeJkJH0IplraXN7MIbS3luJT0SJC7H8BTv1CxDRVq902+051S+srm1ZuizxMhP5inro+ptp39oLp12bHBP2kQN5fBx97GOvFK6CzKVFWbLT73UpjDYWdxdShdxSCIuwHrgDpyPzq0nh3XJLmS3TRtRaeIBpIhauWQHoSMZGcGi6CzMyitKPw9rUtzLbR6PqD3EIBliW2csmeRuGMjPbNMXRNWe/ewTS71rxF3vbi3cyKvHJXGQOR+YougsyhRWknh7W5bmW2j0fUHnhAMsS2zlkB6ZGMjPbNU7uzubC4a3vLaa3nXG6OZCjDIyMg89KLoLMhoq9ZaLqupxNLYaZe3UattZ4LdpAD1wSB15FJe6PqmnKGvtNvLVScAzwMgP5ii62CzKVFW7HStR1QuNPsLq7MeN4t4Wk256ZwDjoanj8O63LcTW8ej6g88O3zY1tXLR7hkbhjIyOmaLoLMzaKtPpt/HqH9nvZXK3pIX7OYmEmSMgbcZ6HNTyaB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lxNd+FvCVxcSvLNJbzM8jtlmO8ck1xVdj4kuNKvPDGiWtrrVpNcabBIkkaxTjzCzAjYTGB09SK46qp/CTPcKKKKsgKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/9k=", "id": 27, "revision": "demo", "applied": []}; const demoBooks = ['Diuna','Mesjasz Diuny','Solaris','Hyperion','Fundacja','Lewa ręka ciemności'].map((title,i)=>({title,authors:['Frank Herbert','Frank Herbert','Stanisław Lem','Dan Simmons','Isaac Asimov','Ursula K. Le Guin'][i],folder:'C:\\OtherStuff\\Biblioteca\\'+title+' ('+(27+i)+')'}));
+window.fetch=async (url,opts)=>{const data=JSON.parse(opts.body); let result; if(url.endsWith('/extract')) result={fields:DEMO_FIELDS,record:data.path?demoRecord:null}; else if(url.endsWith('/report')) result={books:demoBooks,scanned:248,errors:['C:\\OtherStuff\\Biblioteca\\Przykładowy folder']}; else if(url.endsWith('/save')){Object.assign(demoRecord.current,data.fields); if(data.cover)demoRecord.cover=data.cover; demoRecord.applied=Object.keys(data.fields).concat(data.cover?['cover']:[]); result=demoRecord;} else throw Error('Demo offline'); return {ok:true,json:async()=>JSON.parse(JSON.stringify(result))};};
+const groups = [
+    ["Dane książki", "Book details", [
+        ["Tytuł", "Title", "title"], ["Tytuł oryginału", "Original title", "original"],
+        ["Autorzy", "Authors", "authors"], ["Tagi", "Tags", "tags"],
+    ]],
+    ["Seria i klasyfikacja", "Series and classification", [
+        ["Seria", "Series", "series"], ["Numer tomu", "Volume number", "volume"],
+        ["Uniwersum", "Universe", "universe"],
+    ]],
+    ["Informacje o wydaniu", "Edition details", [
+        ["Liczba stron", "Page count", "pages"], ["Wydawca", "Publisher", "publisher"],
+        ["Data wydania", "Publication date", "date"], ["Język", "Language", "language"],
+    ]],
+    ["Identyfikatory", "Identifiers", [["Identyfikatory", "Identifiers", "ids", 3, "Ids"]]],
+    ["Opis książki", "Book description", [["Opis", "Description", "description", 4]]],
+];
+
+const byId = (id) => document.getElementById(id);
+const fields = new Map();
+const copyIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
+const languageSelect = byId("language");
+const translate = (pl, en) => languageSelect.value === "en" ? en : pl;
+const localized = [];
+let toastTimer;
+let statusMessage = () => "";
+let goodreadsStatus;
+
+function setStatus(message = () => "") {
+    statusMessage = message;
+    byId("status").textContent = message();
+}
+
+function notify(message) {
+    const toast = byId("toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+}
+
+async function copyField(input, label, button) {
+    if (!input.value) {
+        notify(translate("Brak wartości w polu „" + label + "”.", "No value in “" + label + "”."));
+        return;
+    }
+    try {
+        await navigator.clipboard.writeText(input.value);
+        button.classList.add("copied");
+        notify(translate("Skopiowano pole „" + label + "”.", "Copied “" + label + "”."));
+        setTimeout(() => button.classList.remove("copied"), 1200);
+    } catch {
+        input.focus();
+        input.select();
+        notify(translate("Tekst zaznaczony. Skopiuj go przez Ctrl+C.", "Text selected. Press Ctrl+C to copy it."));
+    }
+}
+
+for (const [heading, headingEn, entries] of groups) {
+    const group = document.createElement("div");
+    group.className = heading === "Opis książki" ? "group full" : "group";
+    const title = document.createElement("h3");
+    localized.push(() => { title.textContent = translate(heading, headingEn); });
+    group.append(title);
+    for (const [label, labelEn, key, rows, dataKey = label] of entries) {
+        const row = document.createElement("div");
+        row.className = rows ? "field long" : "field";
+        const caption = document.createElement("label");
+        const input = document.createElement(rows ? "textarea" : "input");
+        input.id = "f-" + key;
+        if (rows) input.rows = rows;
+        caption.htmlFor = input.id;
+        const copy = document.createElement("button");
+        copy.className = "copy";
+        copy.innerHTML = copyIcon;
+        localized.push(() => {
+            const name = translate(label, labelEn);
+            caption.textContent = name;
+            input.placeholder = translate("Brak danych", "No data");
+            copy.title = translate("Kopiuj pole „" + name + "”", "Copy “" + name + "”");
+            copy.setAttribute("aria-label", copy.title);
+        });
+        copy.addEventListener("click", () => copyField(input, translate(label, labelEn), copy));
+        fields.set(dataKey, input);
+        row.append(caption, input, copy);
+        group.append(row);
+    }
+    byId("fields").append(group);
+}
+
+function preview() {
+    byId("book-title").textContent = byId("f-title").value || translate("Bez tytułu", "Untitled");
+    const date = byId("f-date").value;
+    const series = [byId("f-series").value, byId("f-volume").value].filter(Boolean).join(" ");
+    byId("book-sub").textContent = [
+        byId("f-authors").value, date.match(/\b[0-9]{4}\b/)?.[0], series,
+    ].filter(Boolean).join(" · ");
+}
+byId("fields").addEventListener("input", preview);
+
+const sourceInputs = ["lc-url", "gr-url", "opf-path"].map(byId);
+const clearButtons = [...document.querySelectorAll("[data-source]")];
+const extractButton = byId("extract");
+
+function lockInputs(locked) {
+    for (const control of [...sourceInputs, ...clearButtons, extractButton]) {
+        control.disabled = locked;
+    }
+}
+
+for (const input of sourceInputs) {
+    input.addEventListener("input", resetReview);
+}
+for (const button of clearButtons) {
+    button.addEventListener("click", () => {
+        byId(button.dataset.source + "-url").value = "";
+        resetReview();
+    });
+}
+
+byId("theme").addEventListener("click", () => {
+    const dark = document.documentElement.dataset.theme !== "dark";
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    byId("theme").setAttribute("aria-pressed", String(dark));
+});
+
+for (const node of document.querySelectorAll("[data-en]")) {
+    const polish = node.textContent;
+    localized.push(() => { node.textContent = translate(polish, node.dataset.en); });
+}
+for (const node of document.querySelectorAll("[data-placeholder-en]")) {
+    const polish = node.placeholder;
+    localized.push(() => { node.placeholder = translate(polish, node.dataset.placeholderEn); });
+}
+
+function updateLanguage() {
+    document.documentElement.lang = languageSelect.value;
+    document.title = translate("Metadane do Calibre", "Metadata for Calibre");
+    localized.forEach((update) => update());
+    setStatus(statusMessage);
+    renderGoodreadsStatus();
+    byId("toast").classList.remove("show");
+    preview();
+}
+languageSelect.addEventListener("change", updateLanguage);
+updateLanguage();
+
+function renderGoodreadsStatus() {
+    const status = byId("gr-status");
+    status.hidden = !goodreadsStatus;
+    status.textContent = goodreadsStatus ? goodreadsStatus() : "";
+}
+
+function setGoodreadsStatus(data) {
+    if (!data.goodreads_error) return;
+    const retryAt = data.goodreads_retry_after
+        ? new Date(Date.now() + data.goodreads_retry_after * 1000) : null;
+    goodreadsStatus = () => {
+        const message = translate(data.goodreads_error, "Goodreads metadata could not be loaded.");
+        if (!retryAt) return message;
+        const time = retryAt.toLocaleTimeString(translate("pl-PL", "en"));
+        return message + " " + translate("Ponów po " + time + ".", "Try again after " + time + ".");
+    };
+    renderGoodreadsStatus();
+}
+
+function readBrowserPages() {
+    const id = extractButton.dataset.browserCapture;
+    delete extractButton.dataset.browserCapture;
+    if (!id) return Promise.resolve({});
+    return new Promise((resolve) => {
+        function receive(event) {
+            if (event.detail?.id !== id) return;
+            window.clearTimeout(timeout);
+            window.removeEventListener("calibre-metadata-pages", receive);
+            resolve(event.detail.pages);
+        }
+        const timeout = window.setTimeout(() => {
+            window.removeEventListener("calibre-metadata-pages", receive);
+            resolve({});
+        }, 4000);
+        window.addEventListener("calibre-metadata-pages", receive);
+    });
+}
+
+extractButton.addEventListener("click", async () => {
+    if (!sourceInputs.every((input) => input.reportValidity())) return;
+    resetReview();
+    lockInputs(true);
+    const path = byId("opf-path").value.trim();
+    setStatus(() => path
+        ? translate("Pobieram strony i wczytuję dane Calibre…", "Downloading pages and loading Calibre metadata…")
+        : translate("Pobieram strony…", "Downloading pages…"));
+    try {
+        const payload = {
+            "lc-url": byId("lc-url").value,
+            "gr-url": byId("gr-url").value,
+            path,
+            browser_pages: await readBrowserPages(),
+        };
+        const response = await fetch("/api/extract", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(payload),
+        });
+        const data = await response.json();
+        setGoodreadsStatus(data);
+        if (!response.ok) {
+            if (data.goodreads_error) {
+                setStatus(() => translate("Możesz też podać link do Lubimyczytać.",
+                    "You can also provide a Lubimyczytać link."));
+                return;
+            }
+            const messages = {
+                "Wklej adres strony książki z Lubimyczytać.": "Paste a Lubimyczytać book URL.",
+                "Wklej adres strony książki z Goodreads.": "Paste a Goodreads book URL.",
+                "Dane muszą mieć od 1 bajtu do 32 MiB.": "The input must be between 1 byte and 32 MiB.",
+            };
+            setStatus(() => translate(data.error || "Nie udało się odczytać metadanych.",
+                messages[data.error] || data.error || "Could not extract metadata."));
+            return;
+        }
+        for (const [label, input] of fields) {
+            input.value = data.fields[label] || "";
+        }
+        byId("f-date").value = data.fields["Data wydania"] || data.fields["Published on"] || "";
+        for (const prefix of ["lc", "gr"]) {
+            const link = byId(prefix + "-images");
+            const title = data.fields.source_titles?.[prefix];
+            link.hidden = !title;
+            if (title) {
+                link.href = "https://www.google.com/search?" +
+                    new URLSearchParams({tbm: "isch", q: title + (prefix === "lc" ? " okładka książki" : " book cover")});
+            }
+        }
+        preview();
+        byId("results").hidden = false;
+        calibreRecord = data.record;
+        if (calibreRecord) {
+            reviewedPath = path;
+            byId("sync-panel").hidden = false;
+            renderCalibreReview();
+        }
+        const source = payload["lc-url"].trim() ? "Lubimyczytać" : "Goodreads";
+        setStatus(() => {
+            const isbnWarning = data.warning
+                ? translate(data.warning, source + ": no unambiguous valid ISBN found.") : "";
+            const browserSources = data.browser_sources?.map((key) => key === "gr" ? "Goodreads" : "Lubimyczytać");
+            const browserStatus = browserSources?.length ? translate("Wczytano z otwartych kart: ",
+                "Loaded from open tabs: ") + browserSources.join(", ") + "." : "";
+            return [browserStatus, isbnWarning].filter(Boolean).join(" ")
+                || translate("Metadane gotowe do sprawdzenia.", "Metadata ready for review.");
+        });
+    } catch {
+        setStatus(() => translate("Nie udało się połączyć z aplikacją. Sprawdź, czy main.py działa.",
+            "Could not connect to the app. Check that main.py is running."));
+    } finally {
+        lockInputs(false);
+    }
+});
+
+let calibreRecord;
+let reviewedPath;
+let replacementCover = "";
+let saving = false;
+const coverFile = byId("cover-file");
+
+function showCover(id, base64, mime = "image/jpeg") {
+    const image = byId(id);
+    const button = byId(id + "-button");
+    const size = byId(id + "-size");
+    const source = base64 ? `data:${mime};base64,${base64}` : "";
+    if (source && image.getAttribute("src") === source) return;
+    button.hidden = true;
+    size.hidden = true;
+    if (source) image.src = source;
+    else image.removeAttribute("src");
+}
+
+const coverDialog = byId("cover-dialog");
+const largeCover = byId("cover-large");
+const coverScale = byId("cover-scale");
+
+for (const id of ["current-cover", "new-cover"]) {
+    const image = byId(id);
+    const button = byId(id + "-button");
+    const size = byId(id + "-size");
+    image.addEventListener("load", () => {
+        if (!image.naturalWidth) return;
+        size.textContent = image.naturalWidth + " × " + image.naturalHeight + " px";
+        size.hidden = false;
+        button.hidden = false;
+    });
+    button.addEventListener("click", () => {
+        largeCover.src = image.src;
+        byId("cover-dialog-size").textContent = size.textContent;
+        coverDialog.classList.remove("actual-size");
+        coverScale.setAttribute("aria-pressed", "false");
+        coverDialog.showModal();
+        coverDialog.querySelector(".cover-stage").scrollTo(0, 0);
+    });
+}
+
+coverScale.addEventListener("click", () => {
+    const actualSize = coverDialog.classList.toggle("actual-size");
+    coverScale.setAttribute("aria-pressed", String(actualSize));
+});
+coverDialog.addEventListener("close", () => largeCover.removeAttribute("src"));
+
+
+function clearReplacement() {
+    coverFile.value = "";
+    replacementCover = "";
+    byId("cover-pick").checked = false;
+    byId("cover-pick").disabled = true;
+    updateReviewState();
+    showCover("new-cover", "");
+    byId("cover-status").textContent = "";
+}
+
+coverFile.addEventListener("change", () => {
+    const file = coverFile.files[0];
+    const status = byId("cover-status");
+    replacementCover = "";
+    byId("cover-pick").checked = false;
+    byId("cover-pick").disabled = true;
+    updateReviewState();
+    showCover("new-cover", "");
+    status.textContent = "";
+    if (!file) return;
+    if (!/\.(jpe?g|webp)$/i.test(file.name) || file.size > 10 * 1024 * 1024) {
+        clearReplacement();
+        status.textContent = translate("Wybierz JPG lub WebP o rozmiarze do 10 MiB.", "Choose a JPG or WebP up to 10 MiB.");
+        return;
+    }
+    const reader = new FileReader();
+    reader.addEventListener("load", async () => {
+        if (coverFile.files[0] !== file) return;
+        const data = reader.result.split(",", 2)[1] || "";
+        const header = atob(data.slice(0, 16));
+        const isWebp = header.startsWith("RIFF") && header.slice(8, 12) === "WEBP";
+        if (!data.startsWith("/9j/") && !isWebp) {
+            clearReplacement();
+            status.textContent = translate("Plik nie jest obrazem JPG ani WebP.", "This file is neither a JPG nor a WebP image.");
+            return;
+        }
+        showCover("new-cover", data, isWebp ? "image/webp" : "image/jpeg");
+        try {
+            await byId("new-cover").decode();
+        } catch {
+            if (coverFile.files[0] === file) {
+                clearReplacement();
+                status.textContent = translate("Nie udało się odczytać obrazu.", "Could not decode the image.");
+            }
+            return;
+        }
+        if (coverFile.files[0] !== file) return;
+        replacementCover = data;
+        updateReviewState();
+    });
+    reader.addEventListener("error", () => {
+        if (coverFile.files[0] === file) {
+            clearReplacement();
+            status.textContent = translate("Nie udało się odczytać pliku okładki.", "Could not read the cover file.");
+        }
+    });
+    reader.readAsDataURL(file);
+});
+const reviewFields = new Map();
+
+async function calibreRequest(action, data) {
+    const response = await fetch("/api/calibre/" + action, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(data),
+    });
+    const result = await response.json();
+    if (!response.ok) {
+        const message = result.code === "book_folder_in_use"
+            ? translate(result.error, "Windows has locked the book folder. Close its preview or the program using it, then load the record again before retrying. To save only the other fields, deselect Title and Authors.")
+            : result.error;
+        throw new Error(message);
+    }
+    return result;
+}
+
+function renderCalibreReview() {
+    const container = byId("sync-fields");
+    container.replaceChildren();
+    reviewFields.clear();
+    const current = calibreRecord.current;
+    showCover("current-cover", calibreRecord.cover);
+    byId("no-cover").hidden = Boolean(calibreRecord.cover);
+    byId("sync-book").textContent = [current["Tytuł"], current["Autorzy"], "ID " + calibreRecord.id]
+        .filter(Boolean).join(" · ");
+    for (const [heading, headingEn, entries] of groups) {
+        const section = document.createElement("section");
+        section.className = "sync-group";
+        const groupTitle = document.createElement("h4");
+        groupTitle.textContent = translate(heading, headingEn);
+        section.append(groupTitle);
+        container.append(section);
+        for (const [label, en, key, , dataKey = label] of entries) {
+            if (!(dataKey in current)) continue;
+            const row = document.createElement("div");
+            row.className = "sync-row";
+            const pick = document.createElement("input");
+            pick.type = "checkbox";
+            pick.id = "sync-" + key;
+            const caption = document.createElement("label");
+            caption.htmlFor = pick.id;
+            caption.textContent = translate(label, en);
+            const before = document.createElement("div");
+            const beforeLabel = document.createElement("span");
+            beforeLabel.className = "muted mini sync-label";
+            beforeLabel.textContent = translate("W Calibre", "In Calibre");
+            const existing = document.createElement("div");
+            existing.className = "sync-existing";
+            existing.textContent = current[dataKey] || translate("Brak danych", "No data");
+            before.append(beforeLabel, existing);
+            const after = document.createElement("label");
+            const afterLabel = document.createElement("span");
+            afterLabel.className = "muted mini sync-label";
+            afterLabel.textContent = translate("Propozycja", "Proposed value");
+            const proposal = fields.get(dataKey);
+            const edit = document.createElement(key === "description" || key === "ids" ? "textarea" : "input");
+            edit.value = proposal.value;
+            edit.setAttribute("aria-label", afterLabel.textContent + " · " + caption.textContent);
+            edit.addEventListener("input", () => { proposal.value = edit.value; preview(); updateReviewState(); });
+            pick.addEventListener("change", updateReviewState);
+            after.append(afterLabel, edit);
+            const choice = document.createElement("div");
+            choice.className = "sync-choice";
+            const choiceText = document.createElement("div");
+            const badge = document.createElement("span");
+            badge.className = "sync-state";
+            choiceText.append(caption, badge);
+            choice.append(pick, choiceText);
+            row.append(choice, before, after);
+            section.append(row);
+            reviewFields.set(dataKey, {pick, edit, row, badge, current: current[dataKey]});
+        }
+    }
+    byId("sync-review").hidden = false;
+    updateReviewState();
+}
+
+function refreshCalibreReview() {
+    if (!calibreRecord) return;
+    const selected = new Set([...reviewFields].filter(([, row]) => row.pick.checked).map(([key]) => key));
+    renderCalibreReview();
+    for (const key of selected) {
+        const field = reviewFields.get(key);
+        if (field && !field.pick.disabled) field.pick.checked = true;
+    }
+    updateReviewState();
+}
+
+byId("language").addEventListener("change", refreshCalibreReview);
+byId("fields").addEventListener("input", (event) => {
+    for (const [key, row] of reviewFields) {
+        if (fields.get(key) === event.target) row.edit.value = event.target.value;
+    }
+    updateReviewState();
+});
+function fieldState(field) {
+    const before = String(field.current ?? "").trim();
+    const after = field.edit.value.trim();
+    return !after ? "empty" : before === after ? "same" : !before ? "missing" : "changed";
+}
+function updateReviewState() {
+    const labels = {empty: ["Brak propozycji", "No proposal"], same: ["Bez zmian", "Unchanged"], missing: ["Do uzupełnienia", "Missing value"], changed: ["Różnica", "Changed"]};
+    let available = 0, selected = 0;
+    for (const field of reviewFields.values()) {
+        const state = fieldState(field);
+        const eligible = state === "missing" || state === "changed";
+        if (!eligible) field.pick.checked = false;
+        field.pick.disabled = saving || !eligible;
+        field.edit.disabled = saving;
+        field.row.dataset.state = state;
+        field.row.classList.toggle("selected", field.pick.checked);
+        field.badge.textContent = translate(...labels[state]);
+        field.row.hidden = byId("sync-filter").checked && !eligible && document.activeElement !== field.edit;
+        available += Number(eligible);
+        selected += Number(field.pick.checked);
+    }
+    for (const group of byId("sync-fields").querySelectorAll(".sync-group")) {
+        group.hidden = ![...group.querySelectorAll(".sync-row")].some(row => !row.hidden);
+    }
+    byId("sync-empty").hidden = !byId("sync-filter").checked || available > 0;
+    const coverPick = byId("cover-pick");
+    if (!replacementCover) coverPick.checked = false;
+    coverPick.disabled = saving || !replacementCover;
+    byId("sync-count").textContent = translate(`Pola z różnicami: ${available} z ${reviewFields.size}`, `Fields with changes: ${available} of ${reviewFields.size}`);
+    byId("sync-summary").textContent = translate(`Wybrano: ${selected} pól${coverPick.checked ? " + okładka" : ""}`, `Selected: ${selected} fields${coverPick.checked ? " + cover" : ""}`);
+    byId("sync-save").disabled = saving || (!selected && !coverPick.checked);
+    for (const id of ["sync-select-all", "sync-select-missing", "sync-clear", "sync-filter"]) byId(id).disabled = saving;
+    byId("language").disabled = saving;
+    for (const input of fields.values()) input.disabled = saving;
+}
+for (const [id, mode] of [["sync-select-all", "all"], ["sync-select-missing", "missing"], ["sync-clear", "none"]]) {
+    byId(id).addEventListener("click", () => {
+        for (const field of reviewFields.values()) {
+            const state = fieldState(field);
+            field.pick.checked = mode === "all" ? ["missing", "changed"].includes(state) : mode === "missing" && state === "missing";
+        }
+        if (mode === "none") byId("cover-pick").checked = false;
+        updateReviewState();
+    });
+}
+byId("sync-filter").addEventListener("change", updateReviewState);
+byId("cover-pick").addEventListener("change", updateReviewState);
+byId("sync-fields").addEventListener("focusout", () => setTimeout(updateReviewState, 0));
+function resetReview() {
+    calibreRecord = undefined;
+    reviewedPath = undefined;
+    reviewFields.clear();
+    byId("sync-fields").replaceChildren();
+    goodreadsStatus = undefined;
+    renderGoodreadsStatus();
+    byId("sync-filter").checked = false;
+    clearReplacement();
+    byId("sync-panel").hidden = true;
+    byId("sync-review").hidden = true;
+    byId("results").hidden = true;
+    byId("sync-status").textContent = "";
+    byId("lc-images").hidden = true;
+    byId("gr-images").hidden = true;
+    setStatus();
+}
+
+byId("sync-save").addEventListener("click", async () => {
+    if (saving || !calibreRecord) return;
+    const status = byId("sync-status");
+    const chosen = Object.fromEntries([...reviewFields]
+        .filter(([, row]) => row.pick.checked && ["missing", "changed"].includes(fieldState(row)))
+        .map(([key, row]) => [key, row.edit.value]));
+    const chosenCover = byId("cover-pick").checked ? replacementCover : "";
+    if (!Object.keys(chosen).length && !chosenCover) {
+        status.textContent = translate("Zaznacz pole lub potwierdź podmianę okładki.", "Select a field or approve the cover replacement.");
+        return;
+    }
+    saving = true;
+    updateReviewState();
+    lockInputs(true);
+    coverFile.disabled = true;
+    try {
+        calibreRecord = await calibreRequest("save", {path: reviewedPath, revision: calibreRecord.revision, fields: chosen, cover: chosenCover});
+        clearReplacement();
+        renderCalibreReview();
+        status.textContent = calibreRecord.applied.length
+            ? translate("Zapisano metadane w Calibre.", "Metadata saved to Calibre.")
+            : translate("Wybrane pola nie wymagały aktualizacji.", "The selected fields did not need updating.");
+    } catch (error) {
+        status.textContent = error.message;
+    } finally {
+        saving = false;
+        updateReviewState();
+        lockInputs(false);
+        coverFile.disabled = false;
+    }
+});
+
+
+updateReviewState();
+
+const reportField = byId("report-field");
+const reportSearch = byId("report-search");
+const reportBooks = byId("report-books");
+let reportData;
+let reportMessage = () => "";
+
+for (const [, , entries] of groups) {
+    for (const [label, labelEn, , , dataKey = label] of entries) {
+        const option = new Option(label, dataKey, false, dataKey === "Tytuł oryginału");
+        reportField.add(option);
+        localized.push(() => { option.textContent = translate(label, labelEn); });
+    }
+}
+reportField.value = "Tytuł oryginału";
+
+function reportButton(pl, en, action) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "textbtn";
+    button.textContent = translate(pl, en);
+    button.addEventListener("click", () => action(button));
+    return button;
+}
+
+function renderReport() {
+    reportBooks.replaceChildren();
+    byId("report-error-paths").replaceChildren();
+    reportSearch.hidden = byId("report-search-label").hidden = !reportData?.books.length;
+    byId("report-errors").hidden = !reportData?.errors.length;
+    const status = byId("report-status");
+    if (!reportData) {
+        status.textContent = reportMessage();
+        return;
+    }
+    const query = reportSearch.value.trim().toLocaleLowerCase();
+    const matches = reportData.books.filter(({title, folder}) =>
+        title.toLocaleLowerCase().includes(query) || folder.toLocaleLowerCase().includes(query)
+    );
+    const {scanned, errors, books} = reportData;
+    status.textContent = translate(
+        `Wyniki: ${matches.length} z ${books.length} braków · Sprawdzone OPF: ${scanned} · Błędy odczytu: ${errors.length}`,
+        `Showing ${matches.length} of ${books.length} missing · OPFs checked: ${scanned} · Read errors: ${errors.length}`,
+    );
+    for (const path of errors) {
+        const item = document.createElement("li");
+        item.textContent = path;
+        byId("report-error-paths").append(item);
+    }
+    for (const book of matches) {
+        const item = document.createElement("li");
+        const title = document.createElement("strong");
+        title.textContent = book.title || translate("Bez tytułu", "Untitled");
+        const folder = document.createElement("input");
+        folder.value = book.folder;
+        folder.readOnly = true;
+        folder.setAttribute("aria-label", translate("Folder książki", "Book folder"));
+        const actions = document.createElement("div");
+        actions.className = "report-row-actions";
+        const titleAndAuthors = [book.title, book.authors].filter(Boolean).join(" ");
+        for (const [pl, en, value] of [
+            ["Kopiuj tytuł", "Copy title", book.title],
+            ["Kopiuj tytuł i autora", "Copy title and author", titleAndAuthors],
+        ]) {
+            const button = reportButton(pl, en, async () => {
+                try {
+                    await navigator.clipboard.writeText(value);
+                    notify(translate("Skopiowano tekst.", "Text copied."));
+                } catch {
+                    notify(translate("Nie udało się skopiować tekstu.", "Could not copy the text."));
+                }
+            });
+            button.disabled = !value;
+            actions.append(button);
+        }
+        actions.append(
+            reportButton("Kopiuj ścieżkę", "Copy path", (button) =>
+                copyField(folder, translate("Ścieżka folderu", "Folder path"), button)),
+            reportButton("Użyj w formularzu", "Use in form", () => {
+                const input = byId("opf-path");
+                if (input.disabled) return;
+                input.value = book.folder;
+                input.dispatchEvent(new Event("input", {bubbles: true}));
+                input.focus();
+            }),
+        );
+        item.append(title, folder, actions);
+        reportBooks.append(item);
+    }
+}
+
+reportField.addEventListener("change", () => {
+    reportData = undefined;
+    reportMessage = () => "";
+    renderReport();
+});
+reportSearch.addEventListener("input", renderReport);
+languageSelect.addEventListener("change", renderReport);
+
+byId("report-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const scan = byId("report-scan");
+    reportField.disabled = scan.disabled = true;
+    reportSearch.value = "";
+    reportData = undefined;
+    reportMessage = () => translate("Skanuję bibliotekę…", "Scanning library…");
+    renderReport();
+    try {
+        reportData = await calibreRequest("report", {field: reportField.value});
+    } catch (error) {
+        reportMessage = () => translate(error.message, "Could not scan the library.");
+    } finally {
+        reportField.disabled = scan.disabled = false;
+        renderReport();
+    }
+});
+
+const studio= document.body.dataset.variant==='03-studio'; const flow=document.body.dataset.variant==='02-flow'; const panels={sources:document.querySelector('.sources'),results:byId('results'),'sync-panel':byId('sync-panel'),report:document.querySelector('.library-report')}; panels.report.open=true; const navs=[...document.querySelectorAll('[data-view]')]; let active='sources'; let loaded=false;
+const headings={sources:['Źródła danych','Sources'],results:['Metadane książki','Book metadata'],'sync-panel':['Porównanie i zapis','Compare & save'],report:['Stan biblioteki','Library report']};
+function navigate(view){active=view; for(const [key,panel] of Object.entries(panels))panel.classList.toggle('view-off',key!==view && !(studio&&key==='sources')); navs.forEach(b=>{b.classList.toggle('active',b.dataset.view===view);b.setAttribute('aria-current',b.dataset.view===view?'page':'false');}); byId('page-title').textContent=translate(...headings[view]); byId('page-sub').textContent=translate('Przykładowe dane • bez zmian w prawdziwej bibliotece','Sample data • no changes to your real library'); if(studio&&view==='sources')byId('studio-empty').hidden=false;else if(studio)byId('studio-empty').hidden=true; window.scrollTo(0,0);}
+function refreshNav(){navs.forEach(b=>{let key=b.dataset.view;b.disabled=(key==='results'||key==='sync-panel')&&panels[key].hidden;}); if((active==='results'||active==='sync-panel')&&panels[active].hidden)navigate('sources'); if(!panels.results.hidden&&!loaded){loaded=true;byId('sync-filter').checked=true;updateReviewState();navigate(studio&&!panels['sync-panel'].hidden?'sync-panel':'results');} if(panels.results.hidden)loaded=false;}
+navs.forEach(b=>b.onclick=()=>navigate(b.dataset.view)); new MutationObserver(refreshNav).observe(document.querySelector('.shell'),{attributes:true,subtree:true,attributeFilter:['hidden']});
+byId('language').addEventListener('change',()=>navigate(active));
+byId('opf-path').addEventListener('input',()=>{if(active==='report')navigate('sources')});
+const next=document.createElement('button');next.className='primary mini-action';next.textContent='Porównaj i zapisz →';next.onclick=()=>navigate('sync-panel');panels.results.append(next); localized.push(()=>next.textContent=translate('Porównaj i zapisz →','Compare & save →')); new MutationObserver(()=>next.hidden=panels['sync-panel'].hidden).observe(panels['sync-panel'],{attributes:true,attributeFilter:['hidden']});
+byId('gr-url').value='https://www.goodreads.com/book/show/44767458-dune';byId('lc-url').value='https://lubimyczytac.pl/ksiazka/diuna';byId('opf-path').value=demoBooks[0].folder; navigate('sources'); refreshNav(); byId('extract').click();
+</script></body>
+</html>
+

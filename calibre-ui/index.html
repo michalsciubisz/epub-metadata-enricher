@@ -22,16 +22,53 @@
                 <option value="en">English</option>
             </select>
             <button id="theme" class="quiet" type="button" aria-pressed="false" data-en="◐ Theme">◐ Motyw</button>
+            <button id="library-settings" class="quiet" type="button" aria-haspopup="dialog">
+                <span aria-hidden="true">⚙</span>
+                <span class="sr-only" data-en="Library settings">Ustawienia biblioteki</span>
+            </button>
         </div>
     </header>
-    <main>
+    <div class="shell">
+        <nav class="nav" aria-label="Nawigacja">
+            <button type="button" class="navitem" data-view="sources" aria-controls="sources" aria-current="page"><b aria-hidden="true">01</b><span data-en="Sources">Źródła</span></button>
+            <button type="button" class="navitem" data-view="results" aria-controls="results" disabled><b aria-hidden="true">02</b><span data-en="Metadata">Metadane</span></button>
+            <button type="button" class="navitem" data-view="sync-panel" aria-controls="sync-panel" disabled><b aria-hidden="true">03</b><span data-en="Compare &amp; save">Porównaj i zapisz</span></button>
+            <button type="button" class="navitem" data-view="report" aria-controls="report"><b aria-hidden="true">▤</b><span data-en="Missing data">Raport braków</span></button>
+        </nav>
+        <main>
         <div class="intro">
-            <div>
-                <h1 data-en="Metadata for Calibre">Metadane do Calibre</h1>
-                <p data-en="Extract edition details and copy selected fields to Calibre.">Wczytaj dane wydania i skopiuj wybrane pola do Calibre.</p>
-            </div>
+            <h1 id="page-title" tabindex="-1">Źródła danych</h1>
         </div>
-        <section class="panel sources" aria-labelledby="sources-heading">
+        <section class="panel library-report view-off" id="report" aria-labelledby="report-heading">
+            <div class="sectionhead">
+                <h2 id="report-heading" data-en="Missing metadata report">Raport braków metadanych</h2>
+            </div>
+            <form id="report-form" class="report-form">
+                <div class="report-path mini">
+                    <code id="report-root"></code>
+                    <button id="report-settings" class="report-path-info" type="button" aria-haspopup="dialog" aria-labelledby="report-settings-tip">
+                        <span aria-hidden="true">ⓘ</span>
+                        <span class="report-path-tip" id="report-settings-tip" data-en="You can change the library path in Settings (⚙)">Ścieżkę biblioteki możesz zmienić w ustawieniach (⚙)</span>
+                    </button>
+                </div>
+                <div class="report-controls">
+                    <div>
+                        <label for="report-field" data-en="Check field">Sprawdzane pole</label>
+                        <select id="report-field" class="quiet"></select>
+                    </div>
+                    <button class="primary" id="report-scan" type="submit" data-en="Scan library">Skanuj bibliotekę</button>
+                </div>
+            </form>
+            <p id="report-summary" class="mini" aria-live="polite" hidden></p>
+            <label id="report-search-label" for="report-search" hidden data-en="Filter by title or folder">Filtruj według tytułu lub folderu</label>
+            <input id="report-search" type="search" hidden>
+            <ul id="report-books" class="report-books" aria-label="Książki z brakami"></ul>
+            <details id="report-errors" hidden>
+                <summary data-en="Paths that could not be read">Ścieżki, których nie udało się odczytać</summary>
+                <ul id="report-error-paths"></ul>
+            </details>
+        </section>
+        <section class="panel sources" id="sources" aria-labelledby="sources-heading">
             <div class="sectionhead">
                 <div>
                     <h2 id="sources-heading" data-en="Data sources">Źródła danych</h2>
@@ -59,12 +96,11 @@
                         <span class="muted mini" data-en="Required">Wymagane</span>
                     </div>
                     <label for="gr-url" data-en="Book URL">URL książki</label>
-                    <input id="gr-url" aria-describedby="gr-status" type="url" required placeholder="https://www.goodreads.com/book/show/…">
+                    <input id="gr-url" type="url" required placeholder="https://www.goodreads.com/book/show/…">
                     <div class="sourcefoot">
                         <a id="gr-images" class="textbtn image-search" target="_blank" rel="noopener noreferrer" data-en="Search images" hidden>Szukaj obrazów</a>
                         <button class="textbtn" data-source="gr" type="button" data-en="Clear">Wyczyść</button>
                     </div>
-                    <p id="gr-status" class="mini" role="status" hidden></p>
                 </article>
             </div>
             <div class="actions">
@@ -72,11 +108,10 @@
             </div>
             <input id="opf-path" type="text" spellcheck="false" placeholder="C:\Calibre Library\Autor\Książka (27)\metadata.opf">
             <div class="actions">
-                <span class="muted mini" id="status" role="status"></span>
                 <button class="primary" id="extract" type="button"><span data-en="Load metadata">Wczytaj metadane</span> <span aria-hidden="true">→</span></button>
             </div>
         </section>
-        <section class="panel results" id="results" aria-labelledby="results-heading" hidden>
+        <section class="panel results view-off" id="results" aria-labelledby="results-heading" hidden>
             <div class="sectionhead">
                 <div>
                     <h2 id="results-heading" data-en="Fields to copy to Calibre">Pola do wklejenia w Calibre</h2>
@@ -91,8 +126,11 @@
                 </div>
             </div>
             <div id="fields" class="fieldgroups"></div>
+            <div class="flow-next">
+                <button id="review-next" class="primary" type="button" hidden data-en="Compare and save →">Porównaj i zapisz →</button>
+            </div>
         </section>
-        <section class="panel" id="sync-panel" aria-labelledby="sync-heading" hidden>
+        <section class="panel view-off" id="sync-panel" aria-labelledby="sync-heading" hidden>
             <div class="sectionhead">
                 <div>
                     <h2 id="sync-heading" data-en="Save to Calibre">Zapis do Calibre</h2>
@@ -114,15 +152,17 @@
                             <p id="no-cover" class="mini" data-en="No JPG cover">Brak okładki JPG</p>
                         </div>
                         <div>
-                            <label for="cover-file" data-en="Replacement JPG">Nowa okładka JPG</label>
-                            <input id="cover-file" type="file" accept=".jpg,.jpeg,image/jpeg">
+                            <label for="cover-file" data-en="Replacement cover (JPG or WebP)">Nowa okładka (JPG lub WebP)</label>
+                            <div class="cover-file-actions">
+                                <input id="cover-file" type="file" accept=".jpg,.jpeg,.webp,image/jpeg,image/webp">
+                                <a id="cover-images" class="quiet" target="_blank" rel="noopener noreferrer" data-en="Search for a cover" hidden>Szukaj okładki</a>
+                            </div>
                             <button id="new-cover-button" class="cover-zoom" type="button" aria-haspopup="dialog" hidden>
                                 <span class="sr-only" data-en="Enlarge replacement cover">Powiększ nową okładkę</span>
                                 <img id="new-cover" alt="">
                             </button>
                             <p id="new-cover-size" class="mini cover-size" hidden></p>
                             <div class="cover-choice"><input id="cover-pick" type="checkbox" disabled><label for="cover-pick" data-en="Replace current cover">Nadpisz obecną okładkę</label></div>
-                            <p id="cover-status" class="mini" role="status"></p>
                         </div>
                     </div>
                 </section>
@@ -137,18 +177,28 @@
                 </div>
                 <div class="sync-columns" aria-hidden="true"><span data-en="Field / selection">Pole / wybór</span><span data-en="Current in Calibre">Obecnie w Calibre</span><span data-en="Proposed value">Proponowana wartość</span></div>
                 <div id="sync-fields"></div>
-                <p id="sync-empty" class="mini" hidden data-en="No differences to display.">Brak różnic do wyświetlenia.</p>
                 <div class="actions sync-footer">
                     <div>
                         <strong id="sync-summary" aria-live="polite"></strong>
                         <p class="mini" data-en="A month-only date is saved as the first day of that month.">Data z samym miesiącem i rokiem zostanie zapisana jako pierwszy dzień miesiąca.</p>
-                        <p id="sync-status" class="mini" role="status"></p>
                     </div>
                     <button class="primary" id="sync-save" type="button" data-en="Save selected changes">Zapisz wybrane zmiany</button>
                 </div>
             </div>
         </section>
-    </main>
+        </main>
+    </div>
+    <dialog id="library-dialog" class="cover-dialog settings-dialog" aria-labelledby="library-settings-title">
+        <form id="library-settings-form">
+            <h2 id="library-settings-title" data-en="Library settings">Ustawienia biblioteki</h2>
+            <label for="library-root" data-en="Library folder path">Ścieżka folderu biblioteki</label>
+            <input id="library-root" type="text" spellcheck="false" required autofocus>
+            <div class="settings-actions">
+                <button id="library-settings-cancel" class="quiet" type="button" data-en="Cancel">Anuluj</button>
+                <button id="library-settings-save" class="primary" type="submit" data-en="Save">Zapisz</button>
+            </div>
+        </form>
+    </dialog>
     <dialog id="cover-dialog" class="cover-dialog" aria-labelledby="cover-dialog-title">
         <header class="cover-dialog-bar">
             <div>
@@ -166,7 +216,7 @@
             <img id="cover-large" alt="">
         </div>
     </dialog>
-    <div id="toast" role="status"></div>
+    <div id="toast" role="status" aria-atomic="true"></div>
 </body>
 </html>
 

@@ -1,4 +1,4 @@
-﻿# Metadane do Calibre
+# Metadane do Calibre
 
 Lokalna aplikacja przeglądarkowa, która pobiera metadane książki i porównuje je z bieżącym wpisem w Calibre. Podaj adres konkretnego wydania w Goodreads oraz opcjonalnie link do odpowiedniego wydania w Lubimyczytać. Kliknij **Wczytaj metadane**, aby pobrać strony i zobaczyć pola do skopiowania. Jeśli chcesz też porównać i zapisać dane w Calibre, podaj ścieżkę do `metadata.opf` lub folderu książki.
 
@@ -29,6 +29,10 @@ Formularz otworzy się w domyślnej przeglądarce. Możesz również użyć adre
 
 Rozszerzenie przekazuje HTML otwartej karty do aplikacji lokalnej. Jeżeli nie znajdzie pasującej karty, aplikacja spróbuje pobrać stronę bezpośrednio. Jeżeli karta Goodreads nadal pokazuje ekran weryfikacji, ukończ weryfikację na tej karcie i ponów odczyt. Rozszerzenie nie potrzebuje dostępu do plików cookie. Gdy zaktualizujesz pliki rozszerzenia, przeładuj je na stronie rozszerzeń i odśwież kartę aplikacji.
 
+## Raport braków metadanych
+
+Zębatka obok przycisku motywu otwiera ustawienia folderu biblioteki używanego przez raport. Domyślna ścieżka to `C:\OtherStuff\Biblioteca`. Aplikacja zapisuje zmianę w lokalnym pliku `.metadata-filler-settings.json` w katalogu projektu. Raport pomija podfoldery zaczynające się od kropki, w tym `.caltrash` i `.calnotes`.
+
 ## Zapis wybranych metadanych w Calibre
 
 W Calibre otwórz folder wybranej książki i skopiuj pełną ścieżkę do `metadata.opf` lub do folderu. Następnie zamknij Calibre, żeby zwolnić dostęp do biblioteki. Wklej ścieżkę w sekcji **Źródła danych**. Po kliknięciu **Wczytaj metadane** aplikacja pokaże bieżące dane i okładkę obok propozycji.
@@ -47,7 +51,7 @@ oddzielną operacją.
 
 
 Po wczytaniu metadanych link **Szukaj obrazów** w każdej karcie źródła otwiera wyniki dla
-tytułu z tej strony. Po pobraniu okładki wybierz plik JPG w sekcji **Zapis do
+tytułu z tej strony. Po pobraniu okładki wybierz plik JPG lub WebP w sekcji **Zapis do
 Calibre**, sprawdź podgląd, zaznacz **Nadpisz obecną okładkę** i kliknij **Zapisz wybrane zmiany**.
-Możesz zapisać tylko okładkę. Aplikacja używa do tego narzędzia `calibre-debug`,
+Przy zapisie aplikacja konwertuje WebP do JPEG. Dla animowanego WebP używa pierwszej klatki. Możesz zapisać tylko okładkę. Aplikacja używa do tego narzędzia `calibre-debug`,
 dostarczanego razem z Calibre.

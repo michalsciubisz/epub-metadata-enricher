@@ -47,6 +47,8 @@
 
 .report-form,.report-books{margin-top:14px}
 .report-row-actions{display:flex;align-items:end;flex-wrap:wrap;gap:8px 14px}
+.library-report > .sectionhead { justify-content: space-between; align-items: center; flex-wrap: wrap; }
+#report-sync:disabled { opacity: .6; cursor: wait; }
 .report-controls {
     display: grid;
     grid-template-columns: minmax(0, 15rem) auto;
@@ -222,43 +224,64 @@ input, textarea { background: var(--surface); }
 .settings-dialog h2 { margin-bottom: 16px; }
 .settings-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 .report-path {
-    position: relative;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 6px;
     color: var(--muted);
 }
 #report-root { overflow-wrap: anywhere; }
-.report-path-info {
-    display: grid;
-    place-items: center;
-    flex: 0 0 28px;
-    height: 28px;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    color: var(--accent);
-    font-size: 16px;
-}
-.report-path-info:hover, .report-path-info:focus-visible { background: var(--accent-soft); }
-.report-path-info:disabled { opacity: .5; cursor: default; }
-.report-path-tip {
-    position: absolute;
-    inset-inline-start: 0;
-    top: 100%;
-    z-index: 1;
-    width: max-content;
-    max-width: 100%;
-    padding: 6px 9px;
+
+/* Source form and report settings */
+main:has(#sources:not(.view-off)) .intro { display: none; }
+#sources { padding: clamp(20px, 5vw, 48px); }
+.flow-source-heading { justify-content: center; margin-bottom: 24px; text-align: center; }
+.flow-source-heading h1 { font: 400 30px Georgia, serif; }
+.flow-source-content { max-width: 760px; margin-inline: auto; }
+.flow-source-guide { max-width: 610px; margin: 0 auto 20px; text-align: center; font-size: 13px; }
+#sources .sourcegrid { gap: 16px; }
+#sources .source, .flow-calibre {
+    display: block;
+    padding: clamp(15px, 3vw, 22px);
     border: 1px solid var(--line);
-    border-radius: 6px;
-    background: var(--surface);
-    color: var(--text);
-    font-size: 12px;
-    text-align: left;
-    visibility: hidden;
-    pointer-events: none;
+    border-radius: var(--radius);
 }
-.report-path-info:hover:not(:disabled) .report-path-tip,
-.report-path-info:focus-visible .report-path-tip { visibility: visible; }
+#sources .source { background: var(--surface); box-shadow: 0 8px 24px #46341e08; }
+#sources .sourcehead {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 12px;
+    margin: 0 0 16px;
+}
+#sources .sourcehead h3 { font-size: 18px; }
+#sources .sourcehead p, .flow-calibre p { margin-top: 3px; font-size: 12px; }
+#sources .sourceicon { width: 36px; height: 36px; border-radius: 11px; }
+.source-badge {
+    border: 1px solid var(--line);
+    border-radius: 100px;
+    background: var(--soft);
+    color: var(--text);
+    padding: 6px 12px;
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: .3px;
+    text-transform: uppercase;
+}
+#sources label { margin-bottom: 5px; }
+#sources input { min-height: 44px; border-radius: 12px; }
+#sources .sourcefoot { margin-top: 12px; }
+#sources .sourcefoot button { min-height: 38px; border-radius: 10px; }
+.flow-calibre { margin-top: 20px; background: var(--soft); }
+.flow-calibre h3 { font: 400 22px Georgia, serif; }
+.flow-calibre p { margin: 8px 0 16px; }
+.source-copy-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.source-copy-actions button:disabled { opacity: .5; cursor: default; }
+#sources .actions { justify-content: flex-end; align-items: end; }
+#extract { min-height: 45px; min-width: 220px; }
+#report-settings { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 4px 8px; }
+@media (max-width: 450px) {
+    #sources .sourcehead { grid-template-columns: auto minmax(0, 1fr); gap: 8px 10px; }
+    .source-badge { grid-column: 2; justify-self: start; }
+    #extract { min-width: min(220px, 100%); }
+}

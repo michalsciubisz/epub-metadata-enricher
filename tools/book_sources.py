@@ -120,24 +120,27 @@ def browser_pages(payload):
 
 def extract_request(payload):
     lc_input = payload.get("lc-url", "")
+    gr_input = payload.get("gr-url", "")
     path = payload.get("path", "")
-    if any(not isinstance(value, str) for value in (lc_input, payload.get("gr-url"), path)):
+    if any(not isinstance(value, str) for value in (lc_input, gr_input, path)):
         raise ValueError("Brakuje pól formularza.")
-    gr_url, _ = book_url(payload["gr-url"], *GOODREADS)
-    if not gr_url:
-        raise ValueError("Wklej adres strony książki z Goodreads.")
+    gr_url, _ = book_url(gr_input, *GOODREADS)
     lc_url, _ = book_url(lc_input, *LUBIMYCZYTAC)
-    pages = browser_pages(payload)
+    if not (gr_url or lc_url or path.strip()):
+        raise ValueError("Podaj link do książki lub ścieżkę Calibre.")
     record = sync_request(payload) if path.strip() else None
+    if not (gr_url or lc_url):
+        return {"fields": {}, "record": record}
+    pages = browser_pages(payload)
     goodreads_error = None
     try:
-        gr_html = pages.get("gr")
+        gr_html = pages.get("gr", "") if gr_url else ""
         if gr_html:
             if verification_screen(gr_html.encode("utf-8", errors="replace")):
                 raise GoodreadsUnavailable(
                     "Otwarta karta Goodreads wyświetla ekran weryfikacji. Ukończ weryfikację w tej karcie."
                 )
-        else:
+        elif gr_url:
             gr_url, gr_html = download_goodreads(gr_url)
     except GoodreadsUnavailable as error:
         if not lc_url:

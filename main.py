@@ -6,7 +6,7 @@ from threading import Timer
 
 from tools.book_sources import GoodreadsUnavailable, extract_request
 from tools.calibre_sync import BookFolderInUse, sync_request
-from tools.library_report import DEFAULT_FIELD, LIBRARY_ROOT, library_report
+from tools.library_report import DEFAULT_FIELD, LIBRARY_ROOT, library_report, synchronize_opf
 
 from tools.library_settings import read_library_root, save_library_root
 
@@ -71,7 +71,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.path not in (
             "/api/extract", "/api/calibre/read", "/api/calibre/save",
-            "/api/calibre/report", "/api/calibre/settings",
+            "/api/calibre/report", "/api/calibre/report-sync", "/api/calibre/settings",
         ):
             self.send_error(404)
             return
@@ -93,9 +93,15 @@ class Handler(BaseHTTPRequestHandler):
                 root = save_library_root(SETTINGS_FILE, payload.get("library_root"))
                 self.send_json(200, {"library_root": str(root)})
                 return
-            if self.path == "/api/calibre/report":
+            if self.path in ("/api/calibre/report", "/api/calibre/report-sync"):
                 root = read_library_root(SETTINGS_FILE, LIBRARY_ROOT)
-                report = library_report(root, payload.get("field", DEFAULT_FIELD))
+                field = payload.get("field", DEFAULT_FIELD)
+                if self.path.endswith("/report-sync"):
+                    if payload.get("library_root") != str(root):
+                        raise ValueError("Ścieżka biblioteki się zmieniła. Odśwież raport przed synchronizacją.")
+                    report = synchronize_opf(root, field)
+                else:
+                    report = library_report(root, field)
                 self.send_json(200, {**report, "library_root": str(root)})
                 return
             if self.path != "/api/extract":

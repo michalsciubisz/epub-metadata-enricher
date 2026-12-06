@@ -1,16 +1,31 @@
 import os
 from pathlib import Path
 
-from tools.calibre_sync import CUSTOM, STANDARD, metadata_values, opf_metadata
+from tools.calibre_sync import (
+    CUSTOM, SAVE_LOCK, STANDARD, metadata_values, opf_metadata, run_calibre,
+)
 
 LIBRARY_ROOT = Path(r"C:\OtherStuff\Biblioteca")
 DEFAULT_FIELD = "Tytuł oryginału"
 MAX_OPF_BYTES = 4 * 1024 * 1024
 
 
-def library_report(root, field=DEFAULT_FIELD):
+def synchronize_opf(root, field):
+    validate_report_field(field)
+    if not (root / "metadata.db").is_file():
+        raise ValueError("W ustawionym folderze nie znaleziono pliku metadata.db biblioteki Calibre.")
+    with SAVE_LOCK:
+        run_calibre("calibredb", ["backup_metadata", "--with-library", str(root), "--all"], timeout=300)
+        return library_report(root, field)
+
+
+def validate_report_field(field):
     if not isinstance(field, str) or field not in (STANDARD | CUSTOM):
         raise ValueError("Wybierz obsługiwane pole metadanych.")
+
+
+def library_report(root, field=DEFAULT_FIELD):
+    validate_report_field(field)
     if not root.is_dir():
         raise ValueError("Nie można otworzyć folderu biblioteki.")
 

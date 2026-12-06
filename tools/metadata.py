@@ -29,6 +29,16 @@ def text_value(node):
     return node.get_text(" ", strip=True) if node else ""
 
 
+def description_text(value):
+    if not value:
+        return ""
+    description = BeautifulSoup(str(value), "html.parser")
+    for block in description.find_all(["br", "p", "div", "li", "blockquote", "hr", "h1", "h2", "h3", "h4", "h5", "h6"]):
+        block.insert_before(" ")
+        block.insert_after(" ")
+    return " ".join(description.get_text().split())
+
+
 def structured_book(soup):
     for script in soup.select('script[type="application/ld+json"]'):
         try:
@@ -117,9 +127,9 @@ def lubimy_metadata(soup):
         "Wydawca": field("wydawnictwo") or text_value(publisher) or names(book.get("publisher")),
         "Data wydania": field("data wydania") or text_value(book.get("datePublished")),
         "Język": field("język") or text_value(book.get("inLanguage")),
-        "Opis": text_value(soup.select_one("#book-description, .book__description"))
-        or text_value(soup.select_one(".book-description, [itemprop=description]"))
-        or text_value(book.get("description")),
+        "Opis": description_text(soup.select_one("#book-description, .book__description"))
+        or description_text(soup.select_one(".book-description, [itemprop=description]"))
+        or description_text(book.get("description")),
     }
 
 
@@ -199,9 +209,9 @@ def goodreads_metadata(soup, book_id):
         "Wydawca": publisher or text_value(details.get("publisher")) or names(structured.get("publisher")),
         "Published on": published_on,
         "Język": field("language") or text_value(language.get("name")) or text_value(structured.get("inLanguage")),
-        "Opis": text_value(soup.select_one('[data-testid="description"] .Formatted'))
-        or text_value(soup.select_one(".DetailsLayoutRightParagraph .Formatted"))
-        or text_value(book.get("description")) or text_value(structured.get("description")),
+        "Opis": description_text(soup.select_one('[data-testid="description"] .Formatted'))
+        or description_text(soup.select_one(".DetailsLayoutRightParagraph .Formatted"))
+        or description_text(book.get("description")) or description_text(structured.get("description")),
         "Tagi": ", ".join(dict.fromkeys(genre.lower() for genre in genres if genre)),
     }
 

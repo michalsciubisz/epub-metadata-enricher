@@ -31,7 +31,7 @@
     <div class="shell">
         <nav class="nav" aria-label="Nawigacja">
             <button type="button" class="navitem" data-view="sources" aria-controls="sources" aria-current="page"><b aria-hidden="true">01</b><span data-en="Sources">Źródła</span></button>
-            <button type="button" class="navitem" data-view="results" aria-controls="results" disabled><b aria-hidden="true">02</b><span data-en="Metadata">Metadane</span></button>
+            <button type="button" class="navitem" data-view="results" aria-controls="results" disabled><b aria-hidden="true">02</b><span data-en="Fetched metadata">Pobrane metadane</span></button>
             <button type="button" class="navitem" data-view="sync-panel" aria-controls="sync-panel" disabled><b aria-hidden="true">03</b><span data-en="Compare &amp; save">Porównaj i zapisz</span></button>
             <button type="button" class="navitem" data-view="report" aria-controls="report"><b aria-hidden="true">▤</b><span data-en="Missing data">Raport braków</span></button>
         </nav>
@@ -42,13 +42,14 @@
         <section class="panel library-report view-off" id="report" aria-labelledby="report-heading">
             <div class="sectionhead">
                 <h2 id="report-heading" data-en="Missing metadata report">Raport braków metadanych</h2>
+                <button id="report-sync" class="quiet" type="button" data-en="Synchronize OPF files">Synchronizuj pliki OPF</button>
             </div>
             <form id="report-form" class="report-form">
                 <div class="report-path mini">
                     <code id="report-root"></code>
-                    <button id="report-settings" class="report-path-info" type="button" aria-haspopup="dialog" aria-labelledby="report-settings-tip">
-                        <span aria-hidden="true">ⓘ</span>
-                        <span class="report-path-tip" id="report-settings-tip" data-en="You can change the library path in Settings (⚙)">Ścieżkę biblioteki możesz zmienić w ustawieniach (⚙)</span>
+                    <button id="report-settings" class="quiet" type="button" aria-haspopup="dialog">
+                        <span aria-hidden="true">⚙</span>
+                        <span data-en="Change path">Zmień ścieżkę</span>
                     </button>
                 </div>
                 <div class="report-controls">
@@ -69,53 +70,69 @@
             </details>
         </section>
         <section class="panel sources" id="sources" aria-labelledby="sources-heading">
-            <div class="sectionhead">
+            <div class="sectionhead flow-source-heading">
                 <div>
-                    <h2 id="sources-heading" data-en="Data sources">Źródła danych</h2>
-                    <p data-en="Paste the links to the specific editions. The app downloads the pages automatically.">Wklej linki do konkretnych wydań. Aplikacja automatycznie pobierze strony.</p>
+                    <h1 id="sources-heading" tabindex="-1" data-en="Data sources">Źródła danych</h1>
+                    <p data-en="Load metadata from a book website or from Calibre.">Wczytaj metadane ze strony książki lub z Calibre.</p>
                 </div>
             </div>
-            <div class="sourcegrid">
-                <article class="source">
-                    <div class="sourcehead">
-                        <span class="sourceicon lc" aria-hidden="true">L</span>
-                        <strong>Lubimyczytać</strong>
-                        <span class="muted mini" data-en="Optional">Opcjonalne</span>
+            <div class="flow-source-content">
+                <p class="flow-source-guide" data-en="You can use either website or both. To view the current Calibre metadata, enter only the book path.">Możesz podać jeden link lub oba. Żeby sprawdzić bieżące metadane Calibre, wystarczy ścieżka do książki.</p>
+                <div class="sourcegrid">
+                    <article class="source">
+                        <div class="sourcehead">
+                            <span class="sourceicon lc" aria-hidden="true">L</span>
+                            <div>
+                                <h3>Lubimyczytać</h3>
+                                <p data-en="Use it to supplement metadata or find a specific edition.">Pomaga uzupełnić metadane lub znaleźć konkretne wydanie.</p>
+                            </div>
+                            <span class="source-badge" data-en="Optional">Opcjonalne</span>
+                        </div>
+                        <label for="lc-url" data-en="Edition link">Link do wydania</label>
+                        <input id="lc-url" type="url" placeholder="https://lubimyczytac.pl/ksiazka/…">
+                        <div class="sourcefoot">
+                            <a id="lc-images" class="textbtn image-search" target="_blank" rel="noopener noreferrer" data-en="Search images" hidden>Szukaj obrazów</a>
+                            <button class="quiet" data-source="lc" type="button" data-en="Clear field">Wyczyść pole</button>
+                        </div>
+                    </article>
+                    <article class="source">
+                        <div class="sourcehead">
+                            <span class="sourceicon gr" aria-hidden="true">g</span>
+                            <div>
+                                <h3>Goodreads</h3>
+                                <p data-en="Provides edition details and book tags.">Dostarcza dane wydania i tagi książki.</p>
+                            </div>
+                            <span class="source-badge" data-en="Optional">Opcjonalne</span>
+                        </div>
+                        <label for="gr-url" data-en="Edition link">Link do wydania</label>
+                        <input id="gr-url" type="url" placeholder="https://www.goodreads.com/book/show/…">
+                        <div class="sourcefoot">
+                            <a id="gr-images" class="textbtn image-search" target="_blank" rel="noopener noreferrer" data-en="Search images" hidden>Szukaj obrazów</a>
+                            <button class="quiet" data-source="gr" type="button" data-en="Clear field">Wyczyść pole</button>
+                        </div>
+                    </article>
+                </div>
+                <div class="flow-calibre">
+                    <h3 data-en="Link to a Calibre record">Połączenie z wpisem w Calibre</h3>
+                    <p data-en="Enter the metadata.opf path or book folder to view or compare the current Calibre metadata.">Wskaż plik metadata.opf albo folder książki, aby odczytać lub porównać bieżące metadane Calibre.</p>
+                    <label for="opf-path" data-en="Path to metadata.opf or the book folder">Ścieżka do pliku metadata.opf lub folderu książki</label>
+                    <input id="opf-path" type="text" spellcheck="false" placeholder="C:\Calibre Library\Autor\Książka (27)\metadata.opf">
+                    <div class="source-copy-actions">
+                        <button id="source-copy-title" class="quiet" type="button" disabled data-en="Copy title">Kopiuj tytuł</button>
+                        <button id="source-copy-title-authors" class="quiet" type="button" disabled data-en="Copy title and authors">Kopiuj tytuł i autorów</button>
                     </div>
-                    <label for="lc-url" data-en="Book URL">URL książki</label>
-                    <input id="lc-url" type="url" placeholder="https://lubimyczytac.pl/ksiazka/…">
-                    <div class="sourcefoot">
-                        <a id="lc-images" class="textbtn image-search" target="_blank" rel="noopener noreferrer" data-en="Search images" hidden>Szukaj obrazów</a>
-                        <button class="textbtn" data-source="lc" type="button" data-en="Clear">Wyczyść</button>
-                    </div>
-                </article>
-                <article class="source">
-                    <div class="sourcehead">
-                        <span class="sourceicon gr" aria-hidden="true">g</span>
-                        <strong>Goodreads</strong>
-                        <span class="muted mini" data-en="Required">Wymagane</span>
-                    </div>
-                    <label for="gr-url" data-en="Book URL">URL książki</label>
-                    <input id="gr-url" type="url" required placeholder="https://www.goodreads.com/book/show/…">
-                    <div class="sourcefoot">
-                        <a id="gr-images" class="textbtn image-search" target="_blank" rel="noopener noreferrer" data-en="Search images" hidden>Szukaj obrazów</a>
-                        <button class="textbtn" data-source="gr" type="button" data-en="Clear">Wyczyść</button>
-                    </div>
-                </article>
-            </div>
-            <div class="actions">
-                <label for="opf-path" data-en="Path to metadata.opf or the book folder (optional)">Ścieżka do metadata.opf lub folderu książki (opcjonalna)</label>
-            </div>
-            <input id="opf-path" type="text" spellcheck="false" placeholder="C:\Calibre Library\Autor\Książka (27)\metadata.opf">
-            <div class="actions">
-                <button class="primary" id="extract" type="button"><span data-en="Load metadata">Wczytaj metadane</span> <span aria-hidden="true">→</span></button>
+                </div>
+                <div class="actions">
+                    <button class="primary" id="extract" type="button"><span data-en="Load metadata">Wczytaj metadane</span> <span aria-hidden="true">→</span></button>
+                </div>
             </div>
         </section>
         <section class="panel results view-off" id="results" aria-labelledby="results-heading" hidden>
             <div class="sectionhead">
                 <div>
                     <h2 id="results-heading" data-en="Fields to copy to Calibre">Pola do wklejenia w Calibre</h2>
-                    <p data-en="Review the edition details. You can edit any field before copying it.">Sprawdź dane wydania. Każde pole możesz edytować przed skopiowaniem.</p>
+                    <p id="metadata-sources" hidden></p>
+                    <p data-en="You can edit any fetched field before copying it.">Każde pobrane pole możesz edytować przed skopiowaniem.</p>
                 </div>
             </div>
             <div class="book">

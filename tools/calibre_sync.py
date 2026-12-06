@@ -10,7 +10,7 @@ from pathlib import Path
 from threading import Lock
 from xml.etree import ElementTree as ET
 
-from tools.metadata import publication_month
+from tools.metadata import description_text, publication_month
 
 NS = {"opf": "http://www.idpf.org/2007/opf", "dc": "http://purl.org/dc/elements/1.1/"}
 OPF = "{" + NS["opf"] + "}"
@@ -34,13 +34,13 @@ class BookFolderInUse(ValueError):
     pass
 
 
-def run_calibre(program, args, data=None):
+def run_calibre(program, args, data=None, *, timeout=30):
     executable = shutil.which(program)
     if not executable:
         raise ValueError(f"Dodaj folder z {program} do PATH i uruchom aplikację ponownie.")
     try:
         result = subprocess.run(
-            [executable, *args], input=data, capture_output=True, timeout=30, check=False,
+            [executable, *args], input=data, capture_output=True, timeout=timeout, check=False,
         )
     except subprocess.TimeoutExpired as error:
         raise ValueError("Calibre nie odpowiedziało. Wczytaj dane ponownie i sprawdź stan zapisu.") from error
@@ -121,7 +121,6 @@ def write_fields():
             if cover:
                 cache.set_cover({book_id: cover})
                 print(base64.b64encode(cache.cover(book_id)).decode("ascii"))
-        cache.dump_metadata([book_id])
     finally:
         library.close()
 
@@ -238,7 +237,7 @@ def metadata_values(record):
         "Tagi": ", ".join(texts("subject")), "Wydawca": first("publisher"),
         "Data wydania": "" if pubdate.startswith("0101-") else pubdate.split("T", 1)[0],
         "Język": ", ".join(language_names.get(codes.get(code, code), code) for code in texts("language")),
-        "Opis": first("description"), "Ids": ", ".join(f"{key}:{value}" for key, value in ids.items()),
+        "Opis": description_text(first("description")), "Ids": ", ".join(f"{key}:{value}" for key, value in ids.items()),
     }
     for label, lookup in CUSTOM.items():
         raw = meta.get("calibre:user_metadata:" + lookup)
@@ -300,7 +299,8 @@ def sync_request(payload, save=False):
             if not field or label not in state["current"] or not isinstance(value, str):
                 raise ValueError("Pole nie jest dostępne w bibliotece: " + label)
             value = value.strip()
-            if value and value != state["current"][label]:
+            compared = " ".join(value.split()) if label == "Opis" else value
+            if value and compared != state["current"][label]:
                 changes[field] = calibre_value(label, value)
                 applied.append(label)
         if "Numer tomu" in applied and not (proposed.get("Seria", "").strip() or state["current"]["Seria"]):

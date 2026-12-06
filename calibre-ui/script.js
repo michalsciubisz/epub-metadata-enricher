@@ -23,6 +23,7 @@ const translate = (pl, en) => languageSelect.value === "en" ? en : pl;
 const localized = [];
 let toastTimer;
 let calibreRecord;
+let fetchedSources = [];
 function notify(message, duration = 4500) {
     const toast = byId("toast");
     toast.textContent = message;
@@ -32,6 +33,19 @@ function notify(message, duration = 4500) {
         toast.classList.remove("show");
         toast.textContent = "";
     }, duration);
+}
+
+async function copyText(value) {
+    try {
+        await navigator.clipboard.writeText(value);
+        notify(translate("Skopiowano tekst.", "Text copied."));
+    } catch {
+        notify(translate("Nie udało się skopiować tekstu.", "Could not copy the text."));
+    }
+}
+
+function titleWithAuthors({title, authors}) {
+    return [title, authors].filter(Boolean).join(" ");
 }
 
 async function copyField(input, label, button) {
@@ -114,6 +128,18 @@ byId("fields").addEventListener("input", preview);
 const sourceInputs = ["lc-url", "gr-url", "opf-path"].map(byId);
 const clearButtons = [...document.querySelectorAll("[data-source]")];
 const extractButton = byId("extract");
+const sourceCopyTitle = byId("source-copy-title");
+const sourceCopyTitleAuthors = byId("source-copy-title-authors");
+let sourceBook = {};
+
+function setSourceBook(book = {}) {
+    sourceBook = book;
+    sourceCopyTitle.disabled = !book.title;
+    sourceCopyTitleAuthors.disabled = !titleWithAuthors(book);
+}
+
+sourceCopyTitle.addEventListener("click", () => copyText(sourceBook.title));
+sourceCopyTitleAuthors.addEventListener("click", () => copyText(titleWithAuthors(sourceBook)));
 
 function lockInputs(locked) {
     for (const control of [...sourceInputs, ...clearButtons, extractButton]) {
@@ -122,7 +148,10 @@ function lockInputs(locked) {
 }
 
 for (const input of sourceInputs) {
-    input.addEventListener("input", resetReview);
+    input.addEventListener("input", () => {
+        if (input.id === "opf-path") setSourceBook();
+        resetReview();
+    });
 }
 for (const button of clearButtons) {
     button.addEventListener("click", () => {
@@ -150,10 +179,19 @@ function updateLanguage() {
     document.documentElement.lang = languageSelect.value;
     document.title = translate("Metadane do Calibre", "Metadata for Calibre");
     localized.forEach((update) => update());
+    renderMetadataSources();
     preview();
 }
 languageSelect.addEventListener("change", updateLanguage);
 updateLanguage();
+
+function renderMetadataSources() {
+    const source = byId("metadata-sources");
+    source.hidden = fetchedSources.length === 0;
+    source.textContent = fetchedSources.length
+        ? translate("Pobrano z ", "Fetched from ") + fetchedSources.join(translate(" i ", " and ")) + "."
+        : "";
+}
 
 function goodreadsWarning(data) {
     if (!data.goodreads_error) return "";
@@ -190,18 +228,26 @@ extractButton.addEventListener("click", async () => {
         notify(invalid.validationMessage, 7500);
         return;
     }
-    resetReview();
-    lockInputs(true);
     const path = byId("opf-path").value.trim();
-    notify(path
-        ? translate("Pobieram strony i wczytuję dane Calibre…", "Downloading pages and loading Calibre metadata…")
-        : translate("Pobieram strony…", "Downloading pages…"));
+    const lc = byId("lc-url").value.trim();
+    const gr = byId("gr-url").value.trim();
+    const hasSources = Boolean(lc || gr);
+    if (!hasSources && !path) {
+        notify(translate("Podaj link do książki lub ścieżkę Calibre.", "Enter a book URL or a Calibre path."), 7500);
+        return;
+    }
+    lockInputs(true);
+    notify(!hasSources
+        ? translate("Wczytuję dane Calibre…", "Loading Calibre metadata…")
+        : path
+            ? translate("Pobieram strony i wczytuję dane Calibre…", "Downloading pages and loading Calibre metadata…")
+            : translate("Pobieram strony…", "Downloading pages…"));
     try {
         const payload = {
-            "lc-url": byId("lc-url").value,
-            "gr-url": byId("gr-url").value,
+            "lc-url": lc,
+            "gr-url": gr,
             path,
-            browser_pages: await readBrowserPages(),
+            browser_pages: hasSources ? await readBrowserPages() : {},
         };
         const response = await fetch("/api/extract", {
             method: "POST",
@@ -225,10 +271,15 @@ extractButton.addEventListener("click", async () => {
                 messages[data.error] || data.error || "Could not extract metadata."), 7500);
             return;
         }
+        resetReview();
         for (const [label, input] of fields) {
             input.value = data.fields[label] || "";
         }
         byId("f-date").value = data.fields["Data wydania"] || data.fields["Published on"] || "";
+        fetchedSources = [["lc", "Lubimyczytać"], ["gr", "Goodreads"]]
+            .filter(([key]) => data.fields.source_titles?.[key])
+            .map(([, name]) => name);
+        renderMetadataSources();
         for (const prefix of ["lc", "gr"]) {
             const link = byId(prefix + "-images");
             const title = data.fields.source_titles?.[prefix];
@@ -237,24 +288,27 @@ extractButton.addEventListener("click", async () => {
                 link.href = imageSearchUrl(title + (prefix === "lc" ? " okładka książki" : " book cover"));
             }
         }
-        preview();
-        byId("results").hidden = false;
+        byId("results").hidden = !hasSources;
         calibreRecord = data.record;
         if (calibreRecord) {
             reviewedPath = path;
             byId("sync-panel").hidden = false;
             renderCalibreReview();
         }
+        preview();
         updateWorkflowNavigation();
-        navigate("results");
-        const source = payload["lc-url"].trim() ? "Lubimyczytać" : "Goodreads";
+        navigate(hasSources ? "results" : "sync-panel");
+        const source = lc ? "Lubimyczytać" : "Goodreads";
         const isbnWarning = data.warning
             ? translate(data.warning, source + ": no unambiguous valid ISBN found.") : "";
         const browserSources = data.browser_sources?.map((key) => key === "gr" ? "Goodreads" : "Lubimyczytać");
         const browserStatus = browserSources?.length ? translate("Wczytano z otwartych kart: ",
             "Loaded from open tabs: ") + browserSources.join(", ") + "." : "";
         const notice = [browserStatus, warning, isbnWarning].filter(Boolean).join(" ");
-        notify(notice || translate("Metadane gotowe do sprawdzenia.", "Metadata ready for review."),
+        const ready = hasSources
+            ? translate("Metadane gotowe do sprawdzenia.", "Metadata ready for review.")
+            : translate("Wczytano bieżące metadane Calibre.", "Current Calibre metadata loaded.");
+        notify(notice || ready,
             warning || isbnWarning ? 7500 : 4500);
     } catch {
         notify(translate("Nie udało się połączyć z aplikacją. Sprawdź, czy main.py działa.",
@@ -390,6 +444,7 @@ function renderCalibreReview() {
     container.replaceChildren();
     reviewFields.clear();
     const current = calibreRecord.current;
+    setSourceBook({title: current["Tytuł"], authors: current["Autorzy"]});
     showCover("current-cover", calibreRecord.cover);
     byId("no-cover").hidden = Boolean(calibreRecord.cover);
     byId("sync-book").textContent = [current["Tytuł"], current["Autorzy"], "ID " + calibreRecord.id]
@@ -439,7 +494,7 @@ function renderCalibreReview() {
             choice.append(pick, choiceText);
             row.append(choice, before, after);
             section.append(row);
-            reviewFields.set(dataKey, {pick, edit, row, badge, current: current[dataKey]});
+            reviewFields.set(dataKey, {pick, edit, row, badge, current: current[dataKey], description: key === "description"});
         }
     }
     byId("sync-review").hidden = false;
@@ -467,7 +522,7 @@ byId("fields").addEventListener("input", (event) => {
 });
 function fieldState(field) {
     const before = String(field.current ?? "").trim();
-    const after = field.edit.value.trim();
+    const after = field.description ? field.edit.value.trim().replace(/\s+/g, " ") : field.edit.value.trim();
     return !after ? "empty" : before === after ? "same" : !before ? "missing" : "changed";
 }
 function updateReviewState() {
@@ -519,6 +574,8 @@ byId("cover-pick").addEventListener("change", updateReviewState);
 byId("sync-fields").addEventListener("focusout", () => setTimeout(updateReviewState, 0));
 function resetReview() {
     calibreRecord = undefined;
+    fetchedSources = [];
+    renderMetadataSources();
     reviewedPath = undefined;
     reviewFields.clear();
     byId("sync-fields").replaceChildren();
@@ -621,19 +678,11 @@ function renderReport() {
         folder.setAttribute("aria-label", translate("Folder książki", "Book folder"));
         const actions = document.createElement("div");
         actions.className = "report-row-actions";
-        const titleAndAuthors = [book.title, book.authors].filter(Boolean).join(" ");
         for (const [pl, en, value] of [
             ["Kopiuj tytuł", "Copy title", book.title],
-            ["Kopiuj tytuł i autora", "Copy title and author", titleAndAuthors],
+            ["Kopiuj tytuł i autora", "Copy title and author", titleWithAuthors(book)],
         ]) {
-            const button = reportButton(pl, en, async () => {
-                try {
-                    await navigator.clipboard.writeText(value);
-                    notify(translate("Skopiowano tekst.", "Text copied."));
-                } catch {
-                    notify(translate("Nie udało się skopiować tekstu.", "Could not copy the text."));
-                }
-            });
+            const button = reportButton(pl, en, () => copyText(value));
             button.disabled = !value;
             actions.append(button);
         }
@@ -643,10 +692,15 @@ function renderReport() {
             reportButton("Użyj w formularzu", "Use in form", () => {
                 const input = byId("opf-path");
                 if (input.disabled) return;
+                byId("gr-url").value = "";
+                byId("lc-url").value = "";
                 input.value = book.folder;
                 input.dispatchEvent(new Event("input", {bubbles: true}));
+                setSourceBook(book);
                 navigate("sources", false);
-                input.focus();
+                reportData.books = reportData.books.filter(({folder}) => folder !== book.folder);
+                renderReport();
+                byId("gr-url").focus();
             }),
         );
         item.append(title, folder, actions);
@@ -661,30 +715,55 @@ reportField.addEventListener("change", () => {
 reportSearch.addEventListener("input", renderReport);
 languageSelect.addEventListener("change", renderReport);
 
-byId("report-form").addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const scan = byId("report-scan");
-    reportField.disabled = scan.disabled = settingsButton.disabled = reportSettingsButton.disabled = true;
-    reportSearch.value = "";
-    reportData = undefined;
-    notify(translate("Skanuję bibliotekę…", "Scanning library…"));
-    renderReport();
+const reportSync = byId("report-sync");
+
+async function refreshReport(sync = false, root = "") {
+    const controls = [reportField, byId("report-scan"), reportSync, settingsButton, reportSettingsButton];
+    for (const control of controls) control.disabled = true;
+    byId("report").setAttribute("aria-busy", "true");
+    notify(sync
+        ? translate("Synchronizuję pliki OPF z bazą Calibre…", "Synchronizing OPF files with Calibre…")
+        : translate("Skanuję bibliotekę…", "Scanning library…"));
     try {
-        reportData = await calibreRequest("report", {field: reportField.value});
+        reportData = await calibreRequest(sync ? "report-sync" : "report", {
+            field: reportField.value, library_root: root,
+        });
+        if (!sync) reportSearch.value = "";
         setReportRoot(reportData.library_root);
-        notify(translate("Skanowanie zakończone.", "Library scan complete."));
+        notify(sync
+            ? translate("Zakończono synchronizację OPF i odświeżono raport.", "OPF synchronization finished and the report was refreshed.")
+            : translate("Skanowanie zakończone.", "Library scan complete."));
     } catch (error) {
-        notify(translate(error.message, "Could not scan the library."), 7500);
+        notify(error.message || translate("Operacja nie powiodła się.", "The operation failed."), 7500);
     } finally {
-        reportField.disabled = scan.disabled = settingsButton.disabled = reportSettingsButton.disabled = false;
+        for (const control of controls) control.disabled = false;
+        byId("report").removeAttribute("aria-busy");
         renderReport();
     }
+}
+
+byId("report-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!reportSync.disabled) refreshReport();
+});
+
+reportSync.addEventListener("click", () => {
+    const root = byId("report-root").textContent;
+    if (!root) {
+        notify(translate("Najpierw wczytaj ścieżkę biblioteki.", "Load the library path first."));
+        return;
+    }
+    const message = translate(
+        "Odświeżyć wszystkie kopie metadata.opf z bazy Calibre w folderze:",
+        "Regenerate all metadata.opf backups from the Calibre database in:",
+    );
+    if (window.confirm(message + "\n" + root)) refreshReport(true, root);
 });
 
 
 const viewTitles = {
     sources: ["Źródła danych", "Data sources"],
-    results: ["Metadane książki", "Book metadata"],
+    results: ["Pobrane metadane", "Fetched metadata"],
     "sync-panel": ["Porównanie i zapis", "Compare and save"],
     report: ["Stan biblioteki", "Library report"],
 };
@@ -707,7 +786,7 @@ function navigate(view, focusHeading = true) {
     }
     updateViewTitle();
     window.scrollTo(0, 0);
-    if (focusHeading) byId("page-title").focus({preventScroll: true});
+    if (focusHeading) byId(view === "sources" ? "sources-heading" : "page-title").focus({preventScroll: true});
 }
 
 function updateWorkflowNavigation() {

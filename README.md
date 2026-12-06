@@ -1,6 +1,6 @@
 # Metadane do Calibre
 
-Lokalna aplikacja przeglądarkowa, która pobiera metadane książki i porównuje je z bieżącym wpisem w Calibre. Podaj adres konkretnego wydania w Goodreads oraz opcjonalnie link do odpowiedniego wydania w Lubimyczytać. Kliknij **Wczytaj metadane**, aby pobrać strony i zobaczyć pola do skopiowania. Jeśli chcesz też porównać i zapisać dane w Calibre, podaj ścieżkę do `metadata.opf` lub folderu książki.
+Lokalna aplikacja przeglądarkowa, która pobiera metadane książki i porównuje je z bieżącym wpisem w Calibre. Podaj adres konkretnego wydania w Goodreads lub Lubimyczytać. Możesz też podać oba linki. Kliknij **Wczytaj metadane**, aby pobrać strony i zobaczyć pola do skopiowania. Podaj ścieżkę do `metadata.opf` lub folderu książki, aby pracować z wpisem w Calibre. Sama ścieżka wystarczy, żeby wczytać obecne dane bez pobierania stron.
 
 Goodreads dostarcza m.in. tagi i identyfikator książki. Gdy podasz Lubimyczytać, dane wydania z tego źródła mają pierwszeństwo. Jeśli Goodreads zwróci ekran weryfikacji lub nie uda się odczytać danych książki, aplikacja pokaże dane z Lubimyczytać, o ile podasz działający link do wydania. Status Goodreads jest wyświetlany przy jego adresie. Po ekranie weryfikacji lub odpowiedzi HTTP 429 aplikacja wstrzymuje nowe zapytania do Goodreads na co najmniej 60 sekund. W tym czasie może nadal wczytać dane z Lubimyczytać. Wyniki można edytować i kopiować pojedynczo.
 

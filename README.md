@@ -1,57 +1,44 @@
-# Metadane do Calibre
+# Metadata for Calibre
 
-Lokalna aplikacja przeglądarkowa, która pobiera metadane książki i porównuje je z bieżącym wpisem w Calibre. Podaj adres konkretnego wydania w Goodreads lub Lubimyczytać. Możesz też podać oba linki. Kliknij **Wczytaj metadane**, aby pobrać strony i zobaczyć pola do skopiowania. Podaj ścieżkę do `metadata.opf` lub folderu książki, aby pracować z wpisem w Calibre. Sama ścieżka wystarczy, żeby wczytać obecne dane bez pobierania stron.
+This local web app retrieves book metadata and compares it with the current Calibre record. Enter the URL for a specific edition on Goodreads or Lubimyczytać, or provide both URLs. Click **Load metadata** to fetch the pages and see which fields you can copy. To work with a Calibre record, enter the path to its `metadata.opf` file or book folder. You can enter the path on its own to load the current metadata from Calibre.
 
-Goodreads dostarcza m.in. tagi i identyfikator książki. Gdy podasz Lubimyczytać, dane wydania z tego źródła mają pierwszeństwo. Jeśli Goodreads zwróci ekran weryfikacji lub nie uda się odczytać danych książki, aplikacja pokaże dane z Lubimyczytać, o ile podasz działający link do wydania. Status Goodreads jest wyświetlany przy jego adresie. Po ekranie weryfikacji lub odpowiedzi HTTP 429 aplikacja wstrzymuje nowe zapytania do Goodreads na co najmniej 60 sekund. W tym czasie może nadal wczytać dane z Lubimyczytać. Wyniki można edytować i kopiować pojedynczo.
+Goodreads provides tags and a book ID, among other fields. When you provide a Lubimyczytać URL, the edition details from that source take priority. If Goodreads shows a verification screen or the app cannot read its book details, the app displays the Lubimyczytać metadata when you provide a working edition URL. The Goodreads status appears next to its URL. After a verification screen or an HTTP 429 response, the app pauses new Goodreads requests for at least 60 seconds. You can still load data from Lubimyczytać during that time. You can edit and copy each result individually.
 
-## Uruchomienie w Windows
+## Run on Windows
 
-Przy pierwszym uruchomieniu utwórz środowisko i zainstaluj zależności. W PowerShellu, w katalogu projektu, wykonaj:
+For the first run, create a virtual environment and install the dependencies. Run these commands in PowerShell from the project directory.
 
 ```powershell
 python -m venv venv
 .\venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Aby uruchomić aplikację, użyj:
+Start the app with this command.
 
 ```powershell
 .\venv\Scripts\python.exe main.py
 ```
 
-Formularz otworzy się w domyślnej przeglądarce. Możesz również użyć adresu wyświetlonego w terminalu. Aby zatrzymać aplikację, naciśnij `Ctrl+C` w PowerShellu.
+The app opens in your default browser. You can also use the address shown in the terminal. To stop the app, press `Ctrl+C` in PowerShell.
 
-## Odczyt otwartych kart w Chrome lub Edge
+## Read open tabs in Chrome or Edge
 
-1. Otwórz `chrome://extensions` w Chrome lub `edge://extensions` w Edge.
-2. Włącz **Tryb deweloperski**, wybierz **Załaduj rozpakowane** i wskaż folder `browser-extension` z tego projektu.
-3. Uruchom aplikację lub odśwież jej kartę po zainstalowaniu rozszerzenia. Otwórz Goodreads i opcjonalnie Lubimyczytać w tym samym profilu. W formularzu podaj adresy tych kart i kliknij **Wczytaj metadane**.
+1. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge.
+2. Enable **Developer mode**, choose **Load unpacked**, and select this project's `browser-extension` folder.
+3. After installing the extension, start the app or refresh its tab. Open Goodreads and, optionally, Lubimyczytać in the same browser profile. Enter the URLs of those tabs in the form and click **Load metadata**.
 
-Rozszerzenie przekazuje HTML otwartej karty do aplikacji lokalnej. Jeżeli nie znajdzie pasującej karty, aplikacja spróbuje pobrać stronę bezpośrednio. Jeżeli karta Goodreads nadal pokazuje ekran weryfikacji, ukończ weryfikację na tej karcie i ponów odczyt. Rozszerzenie nie potrzebuje dostępu do plików cookie. Gdy zaktualizujesz pliki rozszerzenia, przeładuj je na stronie rozszerzeń i odśwież kartę aplikacji.
+The extension sends the open tab's HTML to the local app. If it finds no matching tab, the app tries to fetch the page directly. If the Goodreads tab still shows a verification screen, complete verification in that tab and try loading the metadata again. The extension requires no access to cookies. After updating the extension files, reload it on the extensions page and refresh the app tab.
 
-## Raport braków metadanych
+## Missing metadata report
 
-Zębatka obok przycisku motywu otwiera ustawienia folderu biblioteki używanego przez raport. Domyślna ścieżka to `C:\OtherStuff\Biblioteca`. Aplikacja zapisuje zmianę w lokalnym pliku `.metadata-filler-settings.json` w katalogu projektu. Raport pomija podfoldery zaczynające się od kropki, w tym `.caltrash` i `.calnotes`.
+The gear icon next to the theme button opens the settings for the library folder used by the report. The default path is `C:\OtherStuff\Biblioteca`. The app stores the setting in the local `.metadata-filler-settings.json` file in the project directory. The report skips subfolders whose names begin with a dot, including `.caltrash` and `.calnotes`.
 
-## Zapis wybranych metadanych w Calibre
+## Save selected metadata to Calibre
 
-W Calibre otwórz folder wybranej książki i skopiuj pełną ścieżkę do `metadata.opf` lub do folderu. Następnie zamknij Calibre, żeby zwolnić dostęp do biblioteki. Wklej ścieżkę w sekcji **Źródła danych**. Po kliknięciu **Wczytaj metadane** aplikacja pokaże bieżące dane i okładkę obok propozycji.
+In Calibre, open the selected book's folder and copy the full path to its `metadata.opf` file or to the folder itself. Close Calibre to release the library, then paste the path into the **Data sources** section. Click **Load metadata** to see the current metadata and cover alongside the proposed changes.
 
-Porównanie pokazuje bieżące i proponowane wartości w grupach. Możesz zaznaczyć pojedyncze pola, wszystkie zmiany albo tylko brakujące wartości. Filtr ukrywa pola bez różnic. Puste i identyczne propozycje są wyłączone z zapisu. **Zapisz wybrane zmiany** aktualizuje zaznaczone, niepuste pola oraz wybraną do podmiany okładkę
-w bibliotece. Puste pole pozostawia poprzednią wartość. W przypadku daty zawierającej
-tylko miesiąc i rok aplikacja zapisuje pierwszy dzień tego miesiąca.
-Po zmianie autora lub tytułu Calibre może przenieść folder książki. Do kolejnego
-wczytania użyj wtedy aktualnej ścieżki do folderu książki.
+The comparison groups current and proposed values. You can select individual fields, all changes, or just missing values. Use the filter to hide fields with identical values. Blank and identical proposals are excluded from saving. **Save selected changes** updates the selected fields with nonempty values and replaces the cover if you selected a replacement. A blank field preserves the existing value. If a date contains only the month and year, the app saves the first day of that month. Calibre may move the book folder after an author or title change. Use the updated folder path the next time you load the book.
 
-Aplikacja używa polecenia `calibredb` dostarczanego przez Calibre. Powinno być
-dostępne w `PATH`. Kolumny własne pojawiają się w podglądzie, jeśli istnieją w
-bibliotece pod nazwami wyszukiwania `#originaltitle`, `#universe` lub `#pages`;
-zapis dotyczy rekordu w bibliotece, a osadzanie metadanych w plikach EPUB pozostaje
-oddzielną operacją.
+The app uses the `calibredb` command included with Calibre. Make sure it is available on your `PATH`. Custom columns appear in the preview if the library defines them with the lookup names `#originaltitle`, `#universe`, or `#pages`. Saving updates the library record. Embedding metadata in EPUB files is a separate operation.
 
-
-Po wczytaniu metadanych link **Szukaj obrazów** w każdej karcie źródła otwiera wyniki dla
-tytułu z tej strony. Po pobraniu okładki wybierz plik JPG lub WebP w sekcji **Zapis do
-Calibre**, sprawdź podgląd, zaznacz **Nadpisz obecną okładkę** i kliknij **Zapisz wybrane zmiany**.
-Przy zapisie aplikacja konwertuje WebP do JPEG. Dla animowanego WebP używa pierwszej klatki. Możesz zapisać tylko okładkę. Aplikacja używa do tego narzędzia `calibre-debug`,
-dostarczanego razem z Calibre.
+Once metadata is loaded, the **Search images** link on each source card opens image results for that source's book title. After downloading a cover, select the JPG or WebP file in **Save to Calibre**, check the preview, select **Replace current cover**, and click **Save selected changes**. The app converts WebP to JPEG when saving and uses the first frame of an animated WebP. You can save the cover on its own. The app uses `calibre-debug`, which is included with Calibre, to save covers.

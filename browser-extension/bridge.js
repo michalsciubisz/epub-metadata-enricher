@@ -1,12 +1,63 @@
-document.addEventListener("click", async (event) => {
-    if (!event.isTrusted || !["/", "/index.html"].includes(location.pathname)) return;
-    const button = event.target.closest("#extract");
-    if (!button || button.disabled || !document.querySelector('meta[name="calibre-metadata-app"]')) return;
+if (["/", "/index.html"].includes(location.pathname)
+    && document.querySelector('meta[name="calibre-metadata-app"]')) {
+    connectForm();
+}
 
-    const gr = document.getElementById("gr-url").value;
-    const lc = document.getElementById("lc-url").value;
-    if (!gr.trim() && !lc.trim()) return;
+function connectForm() {
+    const button = document.getElementById("extract");
+    const fields = ["gr", "lc"].map((source) => ({
+        source,
+        input: document.getElementById(source + "-url"),
+        enabled: document.getElementById(source + "-enabled"),
+        revision: 0,
+    }));
+    if (!button || fields.some(({input, enabled}) => !input || !enabled)) return;
 
+    async function fillEmptyFields() {
+        if (document.hidden || button.disabled) return;
+        const pending = fields.filter(({input, enabled}) => enabled.checked && !input.value.trim())
+            .map((field) => ({field, revision: ++field.revision}));
+        if (!pending.length) return;
+
+        let urls;
+        try {
+            urls = await chrome.runtime.sendMessage({
+                type: "find-book-urls",
+                sources: pending.map(({field}) => field.source),
+            });
+        } catch {
+            return;
+        }
+        if (document.hidden || button.disabled) return;
+
+        for (const {field, revision} of pending) {
+            const {source, input, enabled} = field;
+            if (field.revision !== revision || !enabled.checked || input.value.trim() || !urls?.[source]) continue;
+            input.value = urls[source];
+            input.dispatchEvent(new Event("input", {bubbles: true}));
+        }
+    }
+
+    for (const field of fields) {
+        field.input.addEventListener("input", () => { field.revision++; });
+        field.enabled.addEventListener("change", () => {
+            field.revision++;
+            if (field.enabled.checked) void fillEmptyFields();
+        });
+    }
+    window.addEventListener("focus", fillEmptyFields);
+    document.addEventListener("visibilitychange", fillEmptyFields);
+    void fillEmptyFields();
+
+    document.addEventListener("click", (event) => {
+        if (!event.isTrusted || button.disabled || event.target.closest("#extract") !== button) return;
+        const values = Object.fromEntries(fields.map(({source, input, enabled}) =>
+            [source, enabled.checked ? input.value.trim() : ""]));
+        if (values.gr || values.lc) void capturePages(button, values);
+    }, true);
+}
+
+async function capturePages(button, {gr, lc}) {
     const id = crypto.randomUUID();
     button.dataset.browserCapture = id;
     let pages = {};
@@ -20,4 +71,4 @@ document.addEventListener("click", async (event) => {
         // The local app can still use its usual HTTP download.
     }
     window.dispatchEvent(new CustomEvent("calibre-metadata-pages", {detail: {id, pages}}));
-}, true);
+}

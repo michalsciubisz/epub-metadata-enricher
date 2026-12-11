@@ -17,11 +17,21 @@ function bookKey(value, source) {
     }
 }
 
+function querySourceTabs(source) {
+    const host = hosts[source];
+    return chrome.tabs.query({url: [`https://${host}/*`, `https://www.${host}/*`]});
+}
+
+async function findBookUrl(source) {
+    const tabs = await querySourceTabs(source);
+    const books = tabs.filter((tab) => bookKey(tab.url, source));
+    return books.length === 1 ? books[0].url : null;
+}
+
 async function captureBook(value, source) {
     const key = bookKey(value, source);
     if (!key) return null;
-    const host = hosts[source];
-    const tabs = await chrome.tabs.query({url: [`https://${host}/*`, `https://www.${host}/*`]});
+    const tabs = await querySourceTabs(source);
     for (const tab of tabs) {
         if (bookKey(tab.url, source) !== key) continue;
         try {
@@ -43,11 +53,21 @@ async function captureBook(value, source) {
 }
 
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
-    if (message?.type !== "capture-books" || sender.frameId !== 0
-        || !sender.url || !/^http:\/\/127\.0\.0\.1:\d+\/(?:index\.html)?$/.test(sender.url)) return;
-    Promise.allSettled(Object.keys(hosts).map(async (source) =>
-        [source, await captureBook(message[source], source)]
-    )).then((results) => {
+    if (sender.frameId !== 0 || !sender.url
+        || !/^http:\/\/127\.0\.0\.1:\d+\/(?:index\.html)?$/.test(sender.url)) return;
+
+    const sources = Object.keys(hosts);
+    let lookup;
+    if (message?.type === "find-book-urls" && Array.isArray(message.sources)) {
+        lookup = sources.filter((source) => message.sources.includes(source))
+            .map(async (source) => [source, await findBookUrl(source)]);
+    } else if (message?.type === "capture-books") {
+        lookup = sources.map(async (source) => [source, await captureBook(message[source], source)]);
+    } else {
+        return;
+    }
+
+    Promise.allSettled(lookup).then((results) => {
         reply(Object.fromEntries(results
             .filter((result) => result.status === "fulfilled" && result.value[1])
             .map((result) => result.value)));

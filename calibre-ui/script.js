@@ -126,38 +126,72 @@ function preview() {
 byId("fields").addEventListener("input", preview);
 
 const sourceInputs = ["lc-url", "gr-url", "opf-path"].map(byId);
+const sourceToggles = ["lc-enabled", "gr-enabled"].map(byId);
 const clearButtons = [...document.querySelectorAll("[data-source]")];
 const extractButton = byId("extract");
+const opfPathInput = byId("opf-path");
 const sourceCopyTitle = byId("source-copy-title");
 const sourceCopyTitleAuthors = byId("source-copy-title-authors");
 let sourceBook = {};
+let sourceBookTimer;
+let sourceBookRequest;
 
 function setSourceBook(book = {}) {
+    window.clearTimeout(sourceBookTimer);
+    sourceBookRequest?.abort();
+    sourceBookRequest = undefined;
     sourceBook = book;
     sourceCopyTitle.disabled = !book.title;
     sourceCopyTitleAuthors.disabled = !titleWithAuthors(book);
+}
+
+function scheduleSourceBookRead() {
+    setSourceBook();
+    const path = opfPathInput.value.trim();
+    if (!path) return;
+
+    sourceBookTimer = window.setTimeout(async () => {
+        const request = new AbortController();
+        sourceBookRequest = request;
+        try {
+            const {current} = await calibreRequest("read", {path}, request.signal);
+            if (!request.signal.aborted && opfPathInput.value.trim() === path) {
+                setSourceBook({title: current["Tytuł"], authors: current["Autorzy"]});
+            }
+        } catch {
+            // Incomplete or invalid paths leave the copy buttons unavailable.
+        } finally {
+            if (sourceBookRequest === request) sourceBookRequest = undefined;
+        }
+    }, 300);
 }
 
 sourceCopyTitle.addEventListener("click", () => copyText(sourceBook.title));
 sourceCopyTitleAuthors.addEventListener("click", () => copyText(titleWithAuthors(sourceBook)));
 
 function lockInputs(locked) {
-    for (const control of [...sourceInputs, ...clearButtons, extractButton]) {
+    for (const control of [...sourceInputs, ...sourceToggles, ...clearButtons, extractButton]) {
         control.disabled = locked;
     }
 }
 
 for (const input of sourceInputs) {
     input.addEventListener("input", () => {
-        if (input.id === "opf-path") setSourceBook();
+        if (input === opfPathInput) scheduleSourceBookRead();
         resetReview();
     });
 }
+for (const toggle of sourceToggles) {
+    toggle.addEventListener("change", resetReview);
+}
+function clearSourceUrl(source) {
+    const input = byId(source + "-url");
+    input.value = "";
+    input.dispatchEvent(new Event("input", {bubbles: true}));
+}
+
 for (const button of clearButtons) {
-    button.addEventListener("click", () => {
-        byId(button.dataset.source + "-url").value = "";
-        resetReview();
-    });
+    button.addEventListener("click", () => clearSourceUrl(button.dataset.source));
 }
 
 byId("theme").addEventListener("click", () => {
@@ -222,15 +256,18 @@ function readBrowserPages() {
 }
 
 extractButton.addEventListener("click", async () => {
-    const invalid = sourceInputs.find((input) => !input.validity.valid);
+    const useLc = byId("lc-enabled").checked;
+    const useGr = byId("gr-enabled").checked;
+    const activeInputs = [useLc && byId("lc-url"), useGr && byId("gr-url"), byId("opf-path")];
+    const invalid = activeInputs.find((input) => input && !input.validity.valid);
     if (invalid) {
         invalid.focus();
         notify(invalid.validationMessage, 7500);
         return;
     }
     const path = byId("opf-path").value.trim();
-    const lc = byId("lc-url").value.trim();
-    const gr = byId("gr-url").value.trim();
+    const lc = useLc ? byId("lc-url").value.trim() : "";
+    const gr = useGr ? byId("gr-url").value.trim() : "";
     const hasSources = Boolean(lc || gr);
     if (!hasSources && !path) {
         notify(translate("Podaj link do książki lub ścieżkę Calibre.", "Enter a book URL or a Calibre path."), 7500);
@@ -423,11 +460,12 @@ coverFile.addEventListener("change", () => {
 });
 const reviewFields = new Map();
 
-async function calibreRequest(action, data) {
+async function calibreRequest(action, data, signal) {
     const response = await fetch("/api/calibre/" + action, data === undefined ? undefined : {
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(data),
+        signal,
     });
     const result = await response.json();
     if (!response.ok) {
@@ -692,8 +730,8 @@ function renderReport() {
             reportButton("Użyj w formularzu", "Use in form", () => {
                 const input = byId("opf-path");
                 if (input.disabled) return;
-                byId("gr-url").value = "";
-                byId("lc-url").value = "";
+                clearSourceUrl("gr");
+                clearSourceUrl("lc");
                 input.value = book.folder;
                 input.dispatchEvent(new Event("input", {bubbles: true}));
                 setSourceBook(book);

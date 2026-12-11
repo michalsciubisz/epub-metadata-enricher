@@ -270,6 +270,8 @@ main:has(#sources:not(.view-off)) .intro { display: none; }
 }
 #sources label { margin-bottom: 5px; }
 #sources input { min-height: 44px; border-radius: 12px; }
+#sources .source-toggle { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; cursor: pointer; }
+#sources .source-toggle input { width: auto; min-height: 0; margin: 0; accent-color: var(--accent); }
 #sources .sourcefoot { margin-top: 12px; }
 #sources .sourcefoot button { min-height: 38px; border-radius: 10px; }
 .flow-calibre { margin-top: 20px; background: var(--soft); }

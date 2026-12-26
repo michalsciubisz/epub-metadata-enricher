@@ -1,5 +1,13 @@
 # Changelog
 
+- 2026-12-20-003 - Added a button to replace source URLs with links from open book tabs.
+
+- 2026-12-20-002 - Preselected missing and changed metadata fields when loading a book for comparison.
+
+- 2026-12-20-001 — Added keyboard shortcuts for opening comparison (F2), saving selected changes (F3), and opening the first visible report result (F4).
+
+- 2026-12-19-001 — Added an optional shortcut to comparison and a return to the missing metadata report after saving. The report updates the edited book from the save response.
+
 - 2026-12-06-001 — Added on-demand OPF synchronization and report refresh.
 
 - 2026-12-05-010 — Added title and author copy buttons next to the Calibre book path.

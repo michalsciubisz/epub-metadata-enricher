@@ -129,6 +129,9 @@ const sourceInputs = ["lc-url", "gr-url", "opf-path"].map(byId);
 const sourceToggles = ["lc-enabled", "gr-enabled"].map(byId);
 const clearButtons = [...document.querySelectorAll("[data-source]")];
 const extractButton = byId("extract");
+const skipResults = byId("skip-results");
+let reportSelection;
+let reviewedReportSelection;
 const opfPathInput = byId("opf-path");
 const sourceCopyTitle = byId("source-copy-title");
 const sourceCopyTitleAuthors = byId("source-copy-title-authors");
@@ -170,14 +173,17 @@ sourceCopyTitle.addEventListener("click", () => copyText(sourceBook.title));
 sourceCopyTitleAuthors.addEventListener("click", () => copyText(titleWithAuthors(sourceBook)));
 
 function lockInputs(locked) {
-    for (const control of [...sourceInputs, ...sourceToggles, ...clearButtons, extractButton]) {
+    for (const control of [...sourceInputs, ...sourceToggles, ...clearButtons, byId("refresh-source-links"), extractButton]) {
         control.disabled = locked;
     }
 }
 
 for (const input of sourceInputs) {
     input.addEventListener("input", () => {
-        if (input === opfPathInput) scheduleSourceBookRead();
+        if (input === opfPathInput) {
+            reportSelection = undefined;
+            scheduleSourceBookRead();
+        }
         resetReview();
     });
 }
@@ -236,6 +242,12 @@ function goodreadsWarning(data) {
     return message + " " + translate("Ponów po " + time + ".", "Try again after " + time + ".");
 }
 
+window.addEventListener("calibre-metadata-links-refreshed", (event) => {
+    notify(event.detail?.updated
+        ? translate("Podmieniono linki z otwartych kart.", "Links replaced from open tabs.")
+        : translate("Nie znaleziono jednoznacznej karty z książką dla aktywnych źródeł.", "No single open book tab was found for any enabled source."));
+});
+
 function readBrowserPages() {
     const id = extractButton.dataset.browserCapture;
     delete extractButton.dataset.browserCapture;
@@ -266,6 +278,7 @@ extractButton.addEventListener("click", async () => {
         return;
     }
     const path = byId("opf-path").value.trim();
+    const origin = reportSelection?.folder === path ? reportSelection : undefined;
     const lc = useLc ? byId("lc-url").value.trim() : "";
     const gr = useGr ? byId("gr-url").value.trim() : "";
     const hasSources = Boolean(lc || gr);
@@ -329,12 +342,13 @@ extractButton.addEventListener("click", async () => {
         calibreRecord = data.record;
         if (calibreRecord) {
             reviewedPath = path;
+            reviewedReportSelection = origin;
             byId("sync-panel").hidden = false;
             renderCalibreReview();
         }
         preview();
         updateWorkflowNavigation();
-        navigate(hasSources ? "results" : "sync-panel");
+        navigate(hasSources && !(skipResults.checked && calibreRecord) ? "results" : "sync-panel");
         const source = lc ? "Lubimyczytać" : "Goodreads";
         const isbnWarning = data.warning
             ? translate(data.warning, source + ": no unambiguous valid ISBN found.") : "";
@@ -477,7 +491,7 @@ async function calibreRequest(action, data, signal) {
     return result;
 }
 
-function renderCalibreReview() {
+function renderCalibreReview(selected) {
     const container = byId("sync-fields");
     container.replaceChildren();
     reviewFields.clear();
@@ -501,6 +515,7 @@ function renderCalibreReview() {
             const pick = document.createElement("input");
             pick.type = "checkbox";
             pick.id = "sync-" + key;
+            pick.checked = selected === undefined || selected.has(dataKey);
             const caption = document.createElement("label");
             caption.htmlFor = pick.id;
             caption.textContent = translate(label, en);
@@ -543,12 +558,7 @@ function renderCalibreReview() {
 function refreshCalibreReview() {
     if (!calibreRecord) return;
     const selected = new Set([...reviewFields].filter(([, row]) => row.pick.checked).map(([key]) => key));
-    renderCalibreReview();
-    for (const key of selected) {
-        const field = reviewFields.get(key);
-        if (field && !field.pick.disabled) field.pick.checked = true;
-    }
-    updateReviewState();
+    renderCalibreReview(selected);
 }
 
 byId("language").addEventListener("change", refreshCalibreReview);
@@ -615,6 +625,7 @@ function resetReview() {
     fetchedSources = [];
     renderMetadataSources();
     reviewedPath = undefined;
+    reviewedReportSelection = undefined;
     reviewFields.clear();
     byId("sync-fields").replaceChildren();
     byId("sync-filter").checked = false;
@@ -643,8 +654,12 @@ byId("sync-save").addEventListener("click", async () => {
     coverFile.disabled = true;
     try {
         calibreRecord = await calibreRequest("save", {path: reviewedPath, revision: calibreRecord.revision, fields: chosen, cover: chosenCover});
+        if (calibreRecord.folder) reviewedPath = calibreRecord.folder;
         clearReplacement();
-        renderCalibreReview();
+        renderCalibreReview(new Set());
+        if (calibreRecord.applied.length && reviewedReportSelection) {
+            returnToReport(reviewedReportSelection, calibreRecord);
+        }
         notify(calibreRecord.applied.length
             ? translate("Zapisano metadane w Calibre.", "Metadata saved to Calibre.")
             : translate("Wybrane pola nie wymagały aktualizacji.", "The selected fields did not need updating."));
@@ -665,6 +680,29 @@ const reportField = byId("report-field");
 const reportSearch = byId("report-search");
 const reportBooks = byId("report-books");
 let reportData;
+
+function returnToReport(selection, {applied, current, folder}) {
+    if (reportData?.library_root === selection.root) {
+        const field = reportField.value;
+        const seriesIndex = field === "Numer tomu";
+        const relevantChange = applied.includes(field) || (seriesIndex && applied.includes("Seria"));
+        const filled = relevantChange && current[field]?.trim() && (!seriesIndex || current["Seria"]?.trim());
+        const index = reportData.books.findIndex((book) => book.folder === selection.folder);
+        if (index !== -1) {
+            if (filled) reportData.books.splice(index, 1);
+            else Object.assign(reportData.books[index], {
+                title: current["Tytuł"], authors: current["Autorzy"], folder: folder || selection.folder,
+            });
+            renderReport();
+        }
+    }
+    reviewedReportSelection = undefined;
+    reportSelection = undefined;
+    navigate("report");
+    if (reportData?.library_root === selection.root && reportField.value === selection.field) {
+        window.scrollTo(0, selection.scroll);
+    }
+}
 
 for (const [, , entries] of groups) {
     for (const [label, labelEn, , , dataKey = label] of entries) {
@@ -706,7 +744,7 @@ function renderReport() {
         item.textContent = path;
         byId("report-error-paths").append(item);
     }
-    for (const book of matches) {
+    for (const [index, book] of matches.entries()) {
         const item = document.createElement("li");
         const title = document.createElement("strong");
         title.textContent = book.title || translate("Bez tytułu", "Untitled");
@@ -724,22 +762,30 @@ function renderReport() {
             button.disabled = !value;
             actions.append(button);
         }
+        const useBook = reportButton("Użyj w formularzu", "Use in form", () => {
+            const input = byId("opf-path");
+            if (input.disabled) return;
+            clearSourceUrl("gr");
+            clearSourceUrl("lc");
+            input.value = book.folder;
+            input.dispatchEvent(new Event("input", {bubbles: true}));
+            setSourceBook(book);
+            reportSelection = {
+                folder: book.folder, root: reportData.library_root, field: reportField.value, scroll: window.scrollY,
+            };
+            navigate("sources", false);
+            byId("gr-url").focus();
+        });
+        if (index === 0) {
+            useBook.setAttribute("aria-keyshortcuts", "F4");
+            const key = document.createElement("kbd");
+            key.textContent = "F4";
+            useBook.append(" ", key);
+        }
         actions.append(
             reportButton("Kopiuj ścieżkę", "Copy path", (button) =>
                 copyField(folder, translate("Ścieżka folderu", "Folder path"), button)),
-            reportButton("Użyj w formularzu", "Use in form", () => {
-                const input = byId("opf-path");
-                if (input.disabled) return;
-                clearSourceUrl("gr");
-                clearSourceUrl("lc");
-                input.value = book.folder;
-                input.dispatchEvent(new Event("input", {bubbles: true}));
-                setSourceBook(book);
-                navigate("sources", false);
-                reportData.books = reportData.books.filter(({folder}) => folder !== book.folder);
-                renderReport();
-                byId("gr-url").focus();
-            }),
+            useBook,
         );
         item.append(title, folder, actions);
         reportBooks.append(item);
@@ -840,6 +886,23 @@ for (const button of viewButtons) {
 }
 byId("review-next").addEventListener("click", () => navigate("sync-panel"));
 languageSelect.addEventListener("change", updateViewTitle);
+
+const workflowShortcuts = {results: "F2", "sync-panel": "F3", report: "F4"};
+
+document.addEventListener("keydown", (event) => {
+    if (event.key !== workflowShortcuts[activeView] || event.defaultPrevented ||
+        event.repeat || event.isComposing || event.altKey || event.ctrlKey ||
+        event.metaKey || event.shiftKey || document.querySelector("dialog[open]")) return;
+
+    const view = byId(activeView);
+    if (view.hidden || view.getAttribute("aria-busy") === "true") return;
+    if (activeView === "report" && byId("opf-path").disabled) return;
+
+    const button = view.querySelector(`button[aria-keyshortcuts="${event.key}"]`);
+    if (!button || button.hidden || button.disabled) return;
+    event.preventDefault();
+    button.click();
+});
 
 const settingsButton = byId("library-settings");
 const reportSettingsButton = byId("report-settings");

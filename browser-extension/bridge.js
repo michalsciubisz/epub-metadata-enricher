@@ -13,11 +13,13 @@ function connectForm() {
     }));
     if (!button || fields.some(({input, enabled}) => !input || !enabled)) return;
 
-    async function fillEmptyFields() {
+    const refresh = document.getElementById("refresh-source-links");
+
+    async function fillLinks(replaceExisting = false) {
         if (document.hidden || button.disabled) return;
-        const pending = fields.filter(({input, enabled}) => enabled.checked && !input.value.trim())
+        const pending = fields.filter(({input, enabled}) => enabled.checked && (replaceExisting || !input.value.trim()))
             .map((field) => ({field, revision: ++field.revision}));
-        if (!pending.length) return;
+        if (!pending.length) return 0;
 
         let urls;
         try {
@@ -30,12 +32,29 @@ function connectForm() {
         }
         if (document.hidden || button.disabled) return;
 
+        let updated = 0;
         for (const {field, revision} of pending) {
             const {source, input, enabled} = field;
-            if (field.revision !== revision || !enabled.checked || input.value.trim() || !urls?.[source]) continue;
-            input.value = urls[source];
-            input.dispatchEvent(new Event("input", {bubbles: true}));
+            if (field.revision !== revision || !enabled.checked || !urls?.[source]) continue;
+            if (input.value !== urls[source]) {
+                input.value = urls[source];
+                input.dispatchEvent(new Event("input", {bubbles: true}));
+            }
+            updated++;
         }
+        return updated;
+    }
+
+    const fillEmptyFields = () => void fillLinks();
+    if (refresh) {
+        refresh.hidden = false;
+        refresh.addEventListener("click", async (event) => {
+            if (!event.isTrusted) return;
+            const updated = await fillLinks(true);
+            if (updated !== undefined) {
+                window.dispatchEvent(new CustomEvent("calibre-metadata-links-refreshed", {detail: {updated}}));
+            }
+        });
     }
 
     for (const field of fields) {

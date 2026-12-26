@@ -120,6 +120,9 @@
                         </div>
                     </article>
                 </div>
+                <div class="source-copy-actions">
+                    <button id="refresh-source-links" class="quiet" type="button" hidden data-en="Replace links from open tabs">Podmień linki z otwartych kart</button>
+                </div>
                 <div class="flow-calibre">
                     <h3 data-en="Link to a Calibre record">Połączenie z wpisem w Calibre</h3>
                     <p data-en="Enter the metadata.opf path or book folder to view or compare the current Calibre metadata.">Wskaż plik metadata.opf albo folder książki, aby odczytać lub porównać bieżące metadane Calibre.</p>
@@ -131,6 +134,10 @@
                     </div>
                 </div>
                 <div class="actions">
+                    <label class="source-toggle">
+                        <input id="skip-results" type="checkbox">
+                        <span data-en="Go straight to comparison after loading">Po pobraniu przejdź od razu do porównania</span>
+                    </label>
                     <button class="primary" id="extract" type="button"><span data-en="Load metadata">Wczytaj metadane</span> <span aria-hidden="true">→</span></button>
                 </div>
             </div>
@@ -152,7 +159,7 @@
             </div>
             <div id="fields" class="fieldgroups"></div>
             <div class="flow-next">
-                <button id="review-next" class="primary" type="button" hidden data-en="Compare and save →">Porównaj i zapisz →</button>
+                <button id="review-next" class="primary" type="button" hidden aria-keyshortcuts="F2"><span data-en="Compare and save →">Porównaj i zapisz →</span> <kbd>F2</kbd></button>
             </div>
         </section>
         <section class="panel view-off" id="sync-panel" aria-labelledby="sync-heading" hidden>
@@ -207,7 +214,7 @@
                         <strong id="sync-summary" aria-live="polite"></strong>
                         <p class="mini" data-en="A month-only date is saved as the first day of that month.">Data z samym miesiącem i rokiem zostanie zapisana jako pierwszy dzień miesiąca.</p>
                     </div>
-                    <button class="primary" id="sync-save" type="button" data-en="Save selected changes">Zapisz wybrane zmiany</button>
+                    <button class="primary" id="sync-save" type="button" aria-keyshortcuts="F3"><span data-en="Save selected changes">Zapisz wybrane zmiany</span> <kbd>F3</kbd></button>
                 </div>
             </div>
         </section>

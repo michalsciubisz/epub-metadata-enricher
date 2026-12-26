@@ -27,7 +27,7 @@ After pasting a valid Calibre book path, use **Copy title** or **Copy title and 
 
 1. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge.
 2. Enable **Developer mode**, choose **Load unpacked**, and select this project's `browser-extension` folder.
-3. In the same browser profile, open a book page on Goodreads, Lubimyczytać, or both. Open or return to the app. For each enabled source with exactly one open book tab, the extension fills its empty URL field. If multiple book tabs are open for one source, enter that URL manually.
+3. In the same browser profile, open a book page on Goodreads, Lubimyczytać, or both. Open or return to the app. For each enabled source with exactly one open book tab, the extension fills its empty URL field. If multiple book tabs are open for one source, enter that URL manually. Use **Replace links from open tabs** to replace existing URLs for enabled sources with exactly one open book tab.
 4. Leave **Use this source** checked for each site you want to use, then click **Load metadata**. Unchecking a source excludes its URL from the request and keeps it available in the form. To load only the Calibre record, uncheck both sources and enter the book path.
 
 The extension sends the open tab's HTML to the local app. If it finds no matching tab, the app tries to fetch the page directly. If the Goodreads tab still shows a verification screen, complete verification in that tab and try loading the metadata again. The extension requires no access to cookies. After updating the extension files, reload it on the extensions page and refresh the app tab.

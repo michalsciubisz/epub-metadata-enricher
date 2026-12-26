@@ -120,7 +120,10 @@ def write_fields():
                 cache.set_field(field, {book_id: value})
             if cover:
                 cache.set_cover({book_id: cover})
-                print(base64.b64encode(cache.cover(book_id)).decode("ascii"))
+            print(json.dumps({
+                "path": cache.field_for("path", book_id),
+                "cover": base64.b64encode(cache.cover(book_id)).decode("ascii") if cover else "",
+            }))
     finally:
         library.close()
 
@@ -132,7 +135,7 @@ def save_fields(library, book_id, uuid, changes, cover=""):
     payload = {"library": str(library), "id": int(book_id), "uuid": uuid,
                "fields": changes, "cover": cover, "max_cover_bytes": MAX_COVER_BYTES}
     output = run_calibre("calibre-debug", ["-c", WRITE_FIELDS], json.dumps(payload).encode("utf-8"))
-    return output.decode("ascii").strip() if cover else ""
+    return json.loads(output)
 
 
 def cover_bytes(folder, package):
@@ -306,11 +309,13 @@ def sync_request(payload, save=False):
         if "Numer tomu" in applied and not (proposed.get("Seria", "").strip() or state["current"]["Seria"]):
             raise ValueError("Aby zapisać numer tomu, książka musi mieć serię.")
         replacement = replacement_cover(payload.get("cover", ""))
+        saved_folder = None
         if changes or replacement:
-            cover_saved = save_fields(library, book_id, identifiers(record)["uuid"], changes, replacement)
+            saved = save_fields(library, book_id, identifiers(record)["uuid"], changes, replacement)
+            saved_folder = str(library / saved["path"])
             if replacement:
-                cover = base64.b64decode(cover_saved, validate=True)
+                cover = base64.b64decode(saved["cover"], validate=True)
                 applied.append("cover")
         updated = live_record(library, book_id, identifiers(record)["uuid"])
-        return {**describe(book_id, updated, cover), "applied": applied}
+        return {**describe(book_id, updated, cover), "applied": applied, "folder": saved_folder}
 

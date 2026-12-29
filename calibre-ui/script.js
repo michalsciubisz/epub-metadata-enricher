@@ -516,8 +516,7 @@ function renderCalibreReview(selected) {
             pick.type = "checkbox";
             pick.id = "sync-" + key;
             pick.checked = selected === undefined || selected.has(dataKey);
-            const caption = document.createElement("label");
-            caption.htmlFor = pick.id;
+            const caption = document.createElement("span");
             caption.textContent = translate(label, en);
             const before = document.createElement("div");
             const beforeLabel = document.createElement("span");
@@ -543,13 +542,19 @@ function renderCalibreReview(selected) {
             const choiceText = document.createElement("div");
             const badge = document.createElement("span");
             badge.className = "sync-state";
-            choiceText.append(caption, badge);
-            choice.append(pick, choiceText);
+            const pickLabel = document.createElement("label");
+            pickLabel.className = "row-pick";
+            const decision = document.createElement("span");
+            pickLabel.append(pick, decision);
+            pick.setAttribute("aria-label", translate("Zapisz pole: ", "Save field: ") + caption.textContent);
+            choiceText.append(caption, badge, pickLabel);
+            choice.append(choiceText);
             row.append(choice, before, after);
             section.append(row);
-            reviewFields.set(dataKey, {pick, edit, row, badge, current: current[dataKey], description: key === "description"});
+            reviewFields.set(dataKey, {pick, edit, row, badge, caption, decision, current: current[dataKey], description: key === "description"});
         }
     }
+    renderReviewJumps(container);
     byId("sync-review").hidden = false;
     updateCoverSearch(current);
     updateReviewState();
@@ -575,7 +580,8 @@ function fieldState(field) {
 }
 function updateReviewState() {
     const labels = {empty: ["Brak propozycji", "No proposal"], same: ["Bez zmian", "Unchanged"], missing: ["Do uzupełnienia", "Missing value"], changed: ["Różnica", "Changed"]};
-    let available = 0, selected = 0;
+    const query = byId("review-search").value.trim().toLocaleLowerCase();
+    let available = 0, selected = 0, missing = 0, changed = 0, selectedMissing = 0;
     for (const field of reviewFields.values()) {
         const state = fieldState(field);
         const eligible = state === "missing" || state === "changed";
@@ -585,7 +591,16 @@ function updateReviewState() {
         field.row.dataset.state = state;
         field.row.classList.toggle("selected", field.pick.checked);
         field.badge.textContent = translate(...labels[state]);
-        field.row.hidden = byId("sync-filter").checked && !eligible && document.activeElement !== field.edit;
+        const matches = [field.caption.textContent, field.current, field.edit.value]
+            .join(" ").toLocaleLowerCase().includes(query);
+        field.row.hidden = (!matches || (byId("sync-filter").checked && !eligible))
+            && document.activeElement !== field.edit;
+        const decision = !eligible ? ["Niedostępne", "Unavailable"]
+            : field.pick.checked ? ["Do zapisu", "Save"] : ["Pomiń", "Skip"];
+        field.decision.textContent = translate(...decision);
+        missing += Number(state === "missing");
+        changed += Number(state === "changed");
+        selectedMissing += Number(state === "missing" && field.pick.checked);
         available += Number(eligible);
         selected += Number(field.pick.checked);
     }
@@ -599,6 +614,15 @@ function updateReviewState() {
     byId("sync-summary").textContent = translate(`Wybrano: ${selected} pól${coverPick.checked ? " + okładka" : ""}`, `Selected: ${selected} fields${coverPick.checked ? " + cover" : ""}`);
     byId("sync-save").disabled = saving || (!selected && !coverPick.checked);
     for (const id of ["sync-select-all", "sync-select-missing", "sync-clear", "sync-filter"]) byId(id).disabled = saving;
+    byId("stat-missing").textContent = missing;
+    byId("stat-changed").textContent = changed;
+    byId("stat-selected").textContent = selected;
+    byId("review-empty").hidden = !reviewFields.size || !!byId("sync-fields").querySelector(".sync-row:not([hidden])");
+    byId("sync-select-all").setAttribute("aria-pressed", String(available > 0 && selected === available));
+    byId("sync-select-missing").setAttribute("aria-pressed", String(missing > 0 && selected === missing && selectedMissing === missing));
+    byId("sync-clear").setAttribute("aria-pressed", String(selected === 0 && !coverPick.checked));
+    byId("review-search").disabled = saving;
+    updateReviewJumps();
     byId("language").disabled = saving;
     for (const input of fields.values()) input.disabled = saving;
 }
@@ -629,6 +653,9 @@ function resetReview() {
     reviewFields.clear();
     byId("sync-fields").replaceChildren();
     byId("sync-filter").checked = false;
+    byId("review-search").value = "";
+    byId("metadata-search").value = "";
+    filterMetadata();
     clearReplacement();
     byId("sync-panel").hidden = true;
     byId("sync-review").hidden = true;
@@ -657,10 +684,12 @@ byId("sync-save").addEventListener("click", async () => {
         if (calibreRecord.folder) reviewedPath = calibreRecord.folder;
         clearReplacement();
         renderCalibreReview(new Set());
-        if (calibreRecord.applied.length && reviewedReportSelection) {
+        refreshContext();
+        const saved = calibreRecord.applied.length > 0;
+        if (saved && reviewedReportSelection) {
             returnToReport(reviewedReportSelection, calibreRecord);
         }
-        notify(calibreRecord.applied.length
+        notify(saved
             ? translate("Zapisano metadane w Calibre.", "Metadata saved to Calibre.")
             : translate("Wybrane pola nie wymagały aktualizacji.", "The selected fields did not need updating."));
     } catch (error) {
@@ -696,9 +725,15 @@ function returnToReport(selection, {applied, current, folder}) {
             renderReport();
         }
     }
-    reviewedReportSelection = undefined;
-    reportSelection = undefined;
     navigate("report");
+    reportSelection = undefined;
+    setSourceBook();
+    for (const input of sourceInputs) input.value = "";
+    for (const input of fields.values()) input.value = "";
+    showCover("current-cover", "");
+    byId("sync-book").textContent = "";
+    resetReview();
+    preview();
     if (reportData?.library_root === selection.root && reportField.value === selection.field) {
         window.scrollTo(0, selection.scroll);
     }
@@ -777,9 +812,9 @@ function renderReport() {
             byId("gr-url").focus();
         });
         if (index === 0) {
-            useBook.setAttribute("aria-keyshortcuts", "F4");
+            useBook.setAttribute("aria-keyshortcuts", "Control+Shift+9");
             const key = document.createElement("kbd");
-            key.textContent = "F4";
+            key.textContent = "Ctrl+Shift+9";
             useBook.append(" ", key);
         }
         actions.append(
@@ -853,6 +888,16 @@ const viewTitles = {
 };
 const viewButtons = [...document.querySelectorAll("[data-view]")];
 let activeView = "sources";
+const layoutNames = {workspace: "Workspace", flow: "Focus Flow", studio: "Review Studio"};
+const viewDescriptions = {
+    sources: ["Wybierz źródła i przygotuj dane książki do edycji.", "Choose sources and prepare book metadata."],
+    results: ["Edytuj pobrane wartości lub skopiuj je do Calibre.", "Edit fetched values or copy them to Calibre."],
+    "sync-panel": ["Porównaj obecne i proponowane wartości, a następnie wybierz zmiany.", "Compare current and proposed values, then select changes."],
+    report: ["Znajdź książki wymagające uzupełnienia i przejdź do ich edycji.", "Find books with missing data and open them for editing."],
+};
+const layoutButtons = [...document.querySelectorAll("[data-variant-button]")];
+const workflowViews = ["sources", "results", "sync-panel"];
+
 
 function updateViewTitle() {
     byId("page-title").textContent = translate(...viewTitles[activeView]);
@@ -869,6 +914,7 @@ function navigate(view, focusHeading = true) {
         else button.removeAttribute("aria-current");
     }
     updateViewTitle();
+    refreshContext();
     window.scrollTo(0, 0);
     if (focusHeading) byId(view === "sources" ? "sources-heading" : "page-title").focus({preventScroll: true});
 }
@@ -879,6 +925,7 @@ function updateWorkflowNavigation() {
     }
     byId("review-next").hidden = byId("sync-panel").hidden;
     if (byId(activeView).hidden) navigate("sources");
+    else refreshContext();
 }
 
 for (const button of viewButtons) {
@@ -887,18 +934,19 @@ for (const button of viewButtons) {
 byId("review-next").addEventListener("click", () => navigate("sync-panel"));
 languageSelect.addEventListener("change", updateViewTitle);
 
-const workflowShortcuts = {results: "F2", "sync-panel": "F3", report: "F4"};
-
 document.addEventListener("keydown", (event) => {
-    if (event.key !== workflowShortcuts[activeView] || event.defaultPrevented ||
-        event.repeat || event.isComposing || event.altKey || event.ctrlKey ||
-        event.metaKey || event.shiftKey || document.querySelector("dialog[open]")) return;
+    if (event.defaultPrevented || event.repeat || event.isComposing ||
+        event.metaKey || !event.ctrlKey || !event.shiftKey || event.altKey || event.getModifierState("AltGraph") ||
+        document.querySelector("dialog[open]")) return;
 
     const view = byId(activeView);
     if (view.hidden || view.getAttribute("aria-busy") === "true") return;
     if (activeView === "report" && byId("opf-path").disabled) return;
 
-    const button = view.querySelector(`button[aria-keyshortcuts="${event.key}"]`);
+    if (!/^Digit[5-9]$/.test(event.code)) return;
+    const shortcut = "Control+Shift+" + event.code.slice(-1);
+    const button = [...view.querySelectorAll("button[aria-keyshortcuts]")]
+        .find((control) => control.getAttribute("aria-keyshortcuts") === shortcut);
     if (!button || button.hidden || button.disabled) return;
     event.preventDefault();
     button.click();
@@ -964,3 +1012,125 @@ byId("library-settings-form").addEventListener("submit", async (event) => {
         if (settingsDialog.open) settingsInput.focus();
     }
 });
+
+
+function refreshContext() {
+    const stage = workflowViews.indexOf(activeView);
+    const layout = layoutNames[document.body.dataset.variant];
+    const loaded = !byId("results").hidden || !byId("sync-panel").hidden;
+    const current = calibreRecord?.current;
+    const steps = loaded ? (stage === 2 ? 3 : 2) : 0;
+    byId("page-eyebrow").textContent = layout.toUpperCase() + " / "
+        + (stage < 0 ? translate("BIBLIOTEKA", "LIBRARY") : String(stage + 1).padStart(2, "0"));
+    byId("page-desc").textContent = translate(...viewDescriptions[activeView]);
+    byId("side-title").textContent = loaded
+        ? byId("f-title").value || current?.["Tytuł"] || translate("Wczytane dane", "Loaded data")
+        : translate("Brak wczytanej książki", "No book loaded");
+    byId("side-sub").textContent = loaded
+        ? byId("f-authors").value || current?.["Autorzy"] || ""
+        : translate("Zacznij od wybrania źródeł.", "Start by choosing sources.");
+    byId("side-progress-fill").value = steps;
+    byId("side-progress-text").textContent = translate(`${steps} / 3 etapów`, `${steps} / 3 steps`);
+    for (const button of viewButtons) {
+        const index = workflowViews.indexOf(button.dataset.view);
+        button.dataset.done = String(loaded && index >= 0 && index < stage);
+    }
+    const art = byId("results").querySelector(".bookicon");
+    const cover = calibreRecord?.cover;
+    if (cover) {
+        const image = art.querySelector("img") || document.createElement("img");
+        const src = "data:image/jpeg;base64," + cover;
+        if (image.getAttribute("src") !== src) image.src = src;
+        if (!image.parentElement) art.replaceChildren(image);
+    } else if (art.firstElementChild) {
+        art.textContent = "▤";
+    }
+}
+
+function setLayout(layout) {
+    document.body.dataset.variant = Object.hasOwn(layoutNames, layout) ? layout : "workspace";
+    for (const button of layoutButtons) {
+        button.setAttribute("aria-pressed", String(button.dataset.variantButton === document.body.dataset.variant));
+    }
+    refreshContext();
+}
+
+function renderReviewJumps(container) {
+    const buttons = [...container.children].map((group) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = group.querySelector("h4").textContent;
+        button.addEventListener("click", () => group.scrollIntoView({block: "start"}));
+        return button;
+    });
+    byId("review-jump-list").replaceChildren(...buttons);
+}
+
+function updateReviewJumps() {
+    const groups = byId("sync-fields").children;
+    for (const [index, button] of [...byId("review-jump-list").children].entries()) {
+        button.hidden = !groups[index] || groups[index].hidden;
+    }
+}
+
+function filterMetadata() {
+    const query = byId("metadata-search").value.trim().toLocaleLowerCase();
+    let count = 0;
+    for (const group of byId("fields").querySelectorAll(".group")) {
+        let visible = 0;
+        for (const row of group.querySelectorAll(".field")) {
+            const value = row.querySelector("input, textarea").value;
+            row.hidden = !(row.querySelector("label").textContent + " " + value).toLocaleLowerCase().includes(query);
+            visible += Number(!row.hidden);
+        }
+        group.hidden = visible === 0;
+        count += visible;
+    }
+    byId("metadata-empty").hidden = count > 0;
+}
+
+for (const button of layoutButtons) {
+    button.addEventListener("click", () => setLayout(button.dataset.variantButton));
+}
+byId("side-settings").addEventListener("click", () => byId("library-settings").click());
+byId("side-shortcuts").addEventListener("click", () => byId("shortcut-dialog").showModal());
+byId("back-sources").addEventListener("click", () => navigate("sources"));
+byId("metadata-search").addEventListener("input", filterMetadata);
+byId("copy-all").addEventListener("click", () => copyText([...fields]
+    .filter(([, input]) => input.value.trim())
+    .map(([label, input]) => label + ": " + input.value).join("\n")));
+byId("review-search").addEventListener("input", updateReviewState);
+languageSelect.addEventListener("change", () => {
+    byId("metadata-search").setAttribute("aria-label", translate("Szukaj pola", "Search fields"));
+    byId("review-search").setAttribute("aria-label", translate("Szukaj w porównaniu", "Search comparison"));
+    filterMetadata();
+    refreshContext();
+});
+byId("fields").addEventListener("input", () => {
+    filterMetadata();
+    refreshContext();
+});
+byId("sync-fields").addEventListener("input", () => {
+    filterMetadata();
+    refreshContext();
+});
+
+const coverDrop = byId("new-cover-button").parentElement;
+const coverActions = coverDrop.querySelector(".cover-file-actions");
+coverDrop.addEventListener("dragover", (event) => {
+    if (!event.dataTransfer.types.includes("Files")) return;
+    event.preventDefault();
+    if (!coverFile.disabled) coverActions.classList.add("dragover");
+});
+coverDrop.addEventListener("dragleave", (event) => {
+    if (!coverDrop.contains(event.relatedTarget)) coverActions.classList.remove("dragover");
+});
+coverDrop.addEventListener("drop", (event) => {
+    event.preventDefault();
+    coverActions.classList.remove("dragover");
+    if (coverFile.disabled || event.dataTransfer.files.length !== 1) return;
+    coverFile.files = event.dataTransfer.files;
+    coverFile.dispatchEvent(new Event("change"));
+});
+
+setLayout(location.hash.slice(1));

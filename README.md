@@ -45,3 +45,16 @@ The comparison groups current and proposed values. You can select individual fie
 The app uses the `calibredb` command included with Calibre. Make sure it is available on your `PATH`. Custom columns appear in the preview if the library defines them with the lookup names `#originaltitle`, `#universe`, or `#pages`. Saving updates the library record. Embedding metadata in EPUB files is a separate operation.
 
 Once metadata is loaded, the **Search images** link on each source card opens image results for that source's book title. After downloading a cover, select the JPG or WebP file in **Save to Calibre**, check the preview, select **Replace current cover**, and click **Save selected changes**. The app converts WebP to JPEG when saving and uses the first frame of an animated WebP. You can save the cover on its own. The app uses `calibre-debug`, which is included with Calibre, to save covers.
+
+## Keyboard shortcuts
+
+Use each shortcut in the specified view when its action is available. You can also open **Keyboard shortcuts** from the sidebar.
+
+| Shortcut | View | Action |
+| --- | --- | --- |
+| Ctrl+Shift+5 | Sources | Copy the book title and authors. |
+| Ctrl+Shift+6 | Sources | Load metadata from the specified sources or Calibre. |
+| Ctrl+Shift+7 | Fetched metadata | Open the comparison with Calibre. |
+| Ctrl+Shift+8 | Compare and save | Save the selected changes. |
+| Ctrl+Shift+9 | Missing data | Open the first visible book in the Sources form. |
+| Esc | Open dialog | Close the dialog. |

@@ -48,6 +48,8 @@ window.fetch = async (url, options) => {
             }
             return demoResponse({fields, record: data.path ? demoRecord : null});
         }
+        case "/api/calibre/read":
+            return demoResponse(demoRecord);
         case "/api/calibre/report-sync":
         case "/api/calibre/report": {
             const books = demoBooks

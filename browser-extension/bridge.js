@@ -68,11 +68,26 @@ function connectForm() {
     document.addEventListener("visibilitychange", fillEmptyFields);
     void fillEmptyFields();
 
-    document.addEventListener("click", (event) => {
-        if (!event.isTrusted || button.disabled || event.target.closest("#extract") !== button) return;
+    function captureSourcePages() {
         const values = Object.fromEntries(fields.map(({source, input, enabled}) =>
             [source, enabled.checked ? input.value.trim() : ""]));
         if (values.gr || values.lc) void capturePages(button, values);
+    }
+
+    document.addEventListener("click", (event) => {
+        if (!event.isTrusted || button.disabled || event.target.closest("#extract") !== button) return;
+        captureSourcePages();
+    }, true);
+
+    document.addEventListener("keydown", (event) => {
+        if (!event.isTrusted || event.defaultPrevented || event.repeat || event.isComposing ||
+            !event.shiftKey || event.metaKey || !event.ctrlKey || event.altKey ||
+            event.getModifierState("AltGraph") || button.disabled || document.querySelector("dialog[open]")) return;
+        if (!/^Digit[5-9]$/.test(event.code)) return;
+        const shortcut = "Control+Shift+" + event.code.slice(-1);
+        if (button.getAttribute("aria-keyshortcuts") !== shortcut ||
+            !document.querySelector('[data-view="sources"][aria-current="page"]')) return;
+        captureSourcePages();
     }, true);
 }
 

@@ -1,5 +1,9 @@
 # Changelog
 
+- 2026-12-26-002 — Moved workflow shortcuts to Ctrl+Shift+5/6/7/8/9 to avoid the AltGr conflict on Polish keyboards.
+
+- 2026-12-26-001 — Unified workflow shortcuts as Ctrl+Alt+C/V/B/N/M and documented the view and action for each shortcut.
+
 - 2026-12-20-003 - Added a button to replace source URLs with links from open book tabs.
 
 - 2026-12-20-002 - Preselected missing and changed metadata fields when loading a book for comparison.

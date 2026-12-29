@@ -1,0 +1,30 @@
+<section aria-labelledby="results-heading" class="panel results view-off" hidden="" id="results">
+    <div class="sectionhead">
+        <div>
+            <h2 data-en="Fields to copy to Calibre" id="results-heading">Pola do wklejenia w Calibre</h2>
+            <p hidden="" id="metadata-sources"></p>
+            <p data-en="You can edit any fetched field before copying it.">Każde pobrane pole możesz edytować przed skopiowaniem.</p>
+        </div>
+    </div>
+    <div class="book">
+        <div aria-hidden="true" class="bookicon">▤</div>
+        <div>
+            <h3 id="book-title"></h3>
+            <span id="book-sub"></span>
+        </div>
+    </div>
+    <details id="editions" hidden>
+        <summary data-en="Compare sources and choose values">Porównaj źródła i wybierz wartości</summary>
+        <div id="edition-fields"></div>
+    </details>
+    <div class="metadata-tools">
+        <input aria-label="Szukaj pola" id="metadata-search" placeholder="Szukaj pola…" data-placeholder-en="Search fields…" type="search"/>
+        <button class="quiet" data-en="Copy all fields" id="copy-all" type="button">Kopiuj wszystkie pola</button>
+    </div>
+    <p class="empty-state" data-en="No matching fields." hidden="" id="metadata-empty">Brak pasujących pól.</p>
+    <div class="fieldgroups" id="fields"></div>
+    <div class="flow-next">
+        <button class="quiet" data-en="← Sources" id="back-sources" type="button">← Źródła</button>
+        <button aria-keyshortcuts="Control+Shift+7" class="primary" hidden="" id="review-next" type="button"><span data-en="Compare and save →">Porównaj i zapisz →</span> <kbd>Ctrl+Shift+7</kbd></button>
+    </div>
+</section>

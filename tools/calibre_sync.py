@@ -7,7 +7,7 @@ import shutil
 import subprocess
 from datetime import date
 from pathlib import Path
-from threading import Lock
+from threading import RLock
 from xml.etree import ElementTree as ET
 
 from tools.metadata import description_text, publication_month
@@ -25,7 +25,7 @@ LANGUAGES = {
     "spanish": "es", "italian": "it", "ukrainian": "uk", "russian": "ru",
 }
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
-SAVE_LOCK = Lock()
+SAVE_LOCK = RLock()
 MAX_COVER_BYTES = 10 * 1024 * 1024
 JPEG_HEADER = bytes.fromhex("ff d8 ff")
 
@@ -119,6 +119,12 @@ def write_fields():
             for field, value in sorted(changes, key=lambda change: order.get(change[0], 2)):
                 cache.set_field(field, {book_id: value})
             if cover:
+                if request["keep_size"]:
+                    # This isolated calibre-debug process exits after one book. Never persist tweaks.
+                    from calibre.utils.config_base import tweaks
+                    with Image.open(BytesIO(cover)) as final:
+                        edge = max(final.size)
+                    tweaks["maximum_cover_size"] = (edge, edge)
                 cache.set_cover({book_id: cover})
             print(json.dumps({
                 "path": cache.field_for("path", book_id),
@@ -131,9 +137,9 @@ write_fields()
 """
 
 
-def save_fields(library, book_id, uuid, changes, cover=""):
+def save_fields(library, book_id, uuid, changes, cover="", keep_size=False):
     payload = {"library": str(library), "id": int(book_id), "uuid": uuid,
-               "fields": changes, "cover": cover, "max_cover_bytes": MAX_COVER_BYTES}
+               "fields": changes, "cover": cover, "keep_size": keep_size, "max_cover_bytes": MAX_COVER_BYTES}
     output = run_calibre("calibre-debug", ["-c", WRITE_FIELDS], json.dumps(payload).encode("utf-8"))
     return json.loads(output)
 
@@ -256,7 +262,7 @@ def describe(book_id, record, cover=b""):
     values = metadata_values(record)
     # Compare the live state, including UUID, to the state reviewed in the browser.
     revision = hashlib.sha256(ET.tostring(record) + cover).hexdigest()
-    return {"id": book_id, "current": values, "revision": revision,
+    return {"id": book_id, "uuid": identifiers(record).get("uuid"), "current": values, "revision": revision,
             "cover": base64.b64encode(cover).decode("ascii")}
 
 
@@ -282,12 +288,29 @@ def calibre_value(label, value):
     return value
 
 
-def sync_request(payload, save=False):
+def combine_values(label, before, proposal, mode):
+    if mode == "replace" or not before:
+        return proposal
+    if mode != "merge":
+        raise ValueError("Nieznany sposób łączenia danych.")
+    values = {}
+    for part in (before + "," + proposal).split(","):
+        part = part.strip()
+        if not part:
+            continue
+        key = (part.partition(":")[0] if label == "Ids" else part).strip().casefold()
+        if label == "Ids" and key in values and values[key].partition(":")[2] != part.partition(":")[2]:
+            raise ValueError(f"Konflikt identyfikatora {key}. Wybierz wartość przed zapisem.")
+        values.setdefault(key, part)
+    return ", ".join(values.values())
+
+
+def sync_request(payload, save=False, archive=None):
     path = payload.get("path")
-    if not save:
-        _, book_id, record, cover = current_record(path)
-        return describe(book_id, record, cover)
     with SAVE_LOCK:
+        if not save:
+            _, book_id, record, cover = current_record(path)
+            return describe(book_id, record, cover)
         library, book_id, record, cover = current_record(path)
         state = describe(book_id, record, cover)
         if payload.get("revision") != state["revision"]:
@@ -295,6 +318,9 @@ def sync_request(payload, save=False):
         proposed = payload.get("fields")
         if not isinstance(proposed, dict):
             raise ValueError("Brakuje pól do zapisu.")
+        modes = payload.get("modes", {})
+        if not isinstance(modes, dict):
+            raise ValueError("Nieprawidłowe tryby zapisu.")
         changes = {}
         applied = []
         for label, value in proposed.items():
@@ -302,6 +328,8 @@ def sync_request(payload, save=False):
             if not field or label not in state["current"] or not isinstance(value, str):
                 raise ValueError("Pole nie jest dostępne w bibliotece: " + label)
             value = value.strip()
+            if label in ("Ids", "Tagi") and value:
+                value = combine_values(label, state["current"][label], value, modes.get(label, "merge"))
             compared = " ".join(value.split()) if label == "Opis" else value
             if value and compared != state["current"][label]:
                 changes[field] = calibre_value(label, value)
@@ -311,11 +339,24 @@ def sync_request(payload, save=False):
         replacement = replacement_cover(payload.get("cover", ""))
         saved_folder = None
         if changes or replacement:
-            saved = save_fields(library, book_id, identifiers(record)["uuid"], changes, replacement)
+            if replacement and payload.get("archive") and archive is not None:
+                archive.mkdir(parents=True, exist_ok=True)
+                data = base64.b64decode(replacement)
+                suffix = "jpg" if data.startswith(JPEG_HEADER) else "webp"
+                (archive / f"{hashlib.sha256(data).hexdigest()}.{suffix}").write_bytes(data)
+            saved = save_fields(library, book_id, identifiers(record)["uuid"], changes, replacement,
+                                keep_size=payload.get("keep_size") is True)
             saved_folder = str(library / saved["path"])
             if replacement:
                 cover = base64.b64decode(saved["cover"], validate=True)
                 applied.append("cover")
         updated = live_record(library, book_id, identifiers(record)["uuid"])
-        return {**describe(book_id, updated, cover), "applied": applied, "folder": saved_folder}
+        result = {**describe(book_id, updated, cover), "applied": applied, "folder": saved_folder}
+        if archive is not None and applied:
+            from tools.activity import record_change
+            try:
+                record_change(archive.parent, state, result)
+            except OSError:
+                result["history_error"] = True
+        return result
 

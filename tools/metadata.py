@@ -225,7 +225,7 @@ def extract(lubimy_url, lubimy_html, goodreads_url, goodreads_html):
     gr = goodreads_metadata(BeautifulSoup(goodreads_html, "html.parser"), gr_id)
     use_lubimy = bool(lc_url or lubimy_html.strip())
     edition = lc if use_lubimy else gr
-    isbn = edition["isbn"] or gr["isbn"]
+    isbn = edition["isbn"]
     identifiers = []
     if isbn:
         identifiers.append(f"isbn:{isbn}")
@@ -233,7 +233,7 @@ def extract(lubimy_url, lubimy_html, goodreads_url, goodreads_html):
         identifiers.append(f"url:{lc_url}")
     if gr_url:
         identifiers.append(f"goodreads:{gr_id}")
-    if gr["asin"]:
+    if gr["asin"] and (not use_lubimy or (isbn and isbn == gr["isbn"])):
         identifiers.append(f'asin:{gr["asin"]}')
     fields = {"Ids": ", ".join(identifiers), "Tagi": gr["Tagi"]}
     fields.update({key: value for key, value in edition.items() if key not in ("isbn", "asin", "Tagi")})
@@ -253,5 +253,17 @@ def extract(lubimy_url, lubimy_html, goodreads_url, goodreads_html):
     }.get(language.casefold(), language)
     source = "Lubimyczytać" if use_lubimy else "Goodreads"
     warning = "" if isbn else f"{source} — brak jednoznacznego, poprawnego ISBN."
+    if lc["Tytuł"] and gr["Tytuł"]:
+        def normalize(value):
+            return " ".join(value.casefold().split())
+
+        check = ("Autorzy", "Numer tomu", "Język", "Wydawca", "isbn")
+        conflicts = [key for key in check if lc[key] and gr[key] and normalize(lc[key]) != normalize(gr[key])]
+        if normalize(gr["Tytuł"]) not in {normalize(lc["Tytuł"]), normalize(lc["Tytuł oryginału"])}:
+            conflicts.insert(0, "Tytuł")
+        if conflicts:
+            warning = ("Sprawdź zgodność wydań. Różnice w polach " + ", ".join(conflicts) + ". " + warning).strip()
+            fields["conflicts"] = conflicts
+    fields["editions"] = {key: book for key, book in (("lc", lc), ("gr", gr)) if book["Tytuł"]}
     return fields, warning
 

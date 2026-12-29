@@ -1,0 +1,96 @@
+<section aria-labelledby="sources-heading" class="panel sources" id="sources">
+    <div class="sectionhead flow-source-heading">
+        <div>
+            <h1 data-en="Data sources" id="sources-heading" tabindex="-1">Źródła danych</h1>
+            <p data-en="Load metadata from a book website or from Calibre.">Wczytaj metadane ze strony książki lub z Calibre.</p>
+        </div>
+    </div>
+    <div class="flow-source-content">
+        <p class="flow-source-guide" data-en="You can use either website or both. To view the current Calibre metadata, enter only the book path.">Możesz podać jeden link lub oba. Żeby sprawdzić bieżące metadane Calibre, wystarczy ścieżka do książki.</p>
+        <div class="sourcegrid">
+            <article class="source">
+                <div class="sourcehead">
+                    <span aria-hidden="true" class="sourceicon lc">L</span>
+                    <div>
+                        <h3>Lubimyczytać</h3>
+                        <p data-en="Use it to supplement metadata or find a specific edition.">Pomaga uzupełnić metadane lub znaleźć konkretne wydanie.</p>
+                    </div>
+                    <span class="source-badge" data-en="Optional">Opcjonalne</span>
+                </div>
+                <label class="source-toggle">
+                    <input checked="" id="lc-enabled" role="switch" type="checkbox"/>
+                    <span data-en="Use this source">Użyj tego źródła</span>
+                </label>
+                <label data-en="Edition link" for="lc-url">Link do wydania</label>
+                <input id="lc-url" placeholder="https://lubimyczytac.pl/ksiazka/…" type="url"/>
+                <div class="sourcefoot">
+                    <a class="textbtn image-search" data-en="Search images" hidden="" id="lc-images" rel="noopener noreferrer" target="_blank">Szukaj obrazów</a>
+                    <button class="quiet" data-en="Clear field" data-source="lc" type="button">Wyczyść pole</button>
+                </div>
+            </article>
+            <article class="source">
+                <div class="sourcehead">
+                    <span aria-hidden="true" class="sourceicon gr">g</span>
+                    <div>
+                        <h3>Goodreads</h3>
+                        <p data-en="Provides edition details and book tags.">Dostarcza dane wydania i tagi książki.</p>
+                    </div>
+                    <span class="source-badge" data-en="Optional">Opcjonalne</span>
+                </div>
+                <label class="source-toggle">
+                    <input checked="" id="gr-enabled" role="switch" type="checkbox"/>
+                    <span data-en="Use this source">Użyj tego źródła</span>
+                </label>
+                <label data-en="Edition link" for="gr-url">Link do wydania</label>
+                <input id="gr-url" placeholder="https://www.goodreads.com/book/show/…" type="url"/>
+                <div class="sourcefoot">
+                    <a class="textbtn image-search" data-en="Search images" hidden="" id="gr-images" rel="noopener noreferrer" target="_blank">Szukaj obrazów</a>
+                    <button class="quiet" data-en="Clear field" data-source="gr" type="button">Wyczyść pole</button>
+                </div>
+            </article>
+        </div>
+        <div class="source-copy-actions">
+            <button class="quiet" data-en="Replace links from open tabs" hidden="" id="refresh-source-links" type="button">Podmień linki z otwartych kart</button>
+        </div>
+        <div class="flow-calibre">
+            <h3 data-en="Link to a Calibre record">Połączenie z wpisem w Calibre</h3>
+            <p data-en="Enter the metadata.opf path or book folder to view or compare the current Calibre metadata.">Wskaż plik metadata.opf albo folder książki, aby odczytać lub porównać bieżące metadane Calibre.</p>
+            <label data-en="Path to metadata.opf or the book folder" for="opf-path">Ścieżka do pliku metadata.opf lub folderu książki</label>
+            <input id="opf-path" placeholder="C:\Calibre Library\Autor\Książka (27)\metadata.opf" spellcheck="false" type="text"/>
+            <div class="source-copy-actions">
+                <button class="quiet" data-en="Copy title" disabled="" id="source-copy-title" type="button">Kopiuj tytuł</button>
+                <button aria-keyshortcuts="Control+Shift+5" class="quiet" disabled="" id="source-copy-title-authors" type="button"><span data-en="Copy title and authors">Kopiuj tytuł i autorów</span> <kbd>Ctrl+Shift+5</kbd></button>
+            </div>
+        </div>
+        <div class="actions">
+            <label class="source-toggle">
+                <input id="skip-results" role="switch" type="checkbox"/>
+                <span data-en="Go straight to comparison after loading">Po pobraniu przejdź od razu do porównania</span>
+            </label>
+            <button aria-keyshortcuts="Control+Shift+6" class="primary" id="extract" type="button"><span data-en="Load metadata">Wczytaj metadane</span> <kbd>Ctrl+Shift+6</kbd></button>
+        </div>
+        <aside class="source-visual">
+            <div class="eyebrow" data-en="EDITION WORKSPACE">KARTA WYDANIA</div>
+            <div aria-hidden="true" class="art">
+                <svg fill="none" stroke="currentColor" stroke-width="1.7" viewbox="0 0 120 120">
+                    <rect fill="currentColor" fill-opacity=".06" height="80" rx="5" width="54" x="20" y="12"></rect>
+                    <path d="M28 12v80M37 24h27M37 30h18M37 72h26M37 78h17"></path>
+                    <rect fill="var(--surface)" height="66" rx="5" width="50" x="52" y="40"></rect>
+                    <path d="M61 52h31M61 60h22M61 76h31M61 84h17M61 92h25"></path>
+                    <circle cx="94" cy="36" fill="var(--accent-soft)" r="11"></circle>
+                    <path d="m89 36 3 3 6-7"></path>
+                </svg>
+            </div>
+            <h3 data-en="From source to library">Od źródła do biblioteki</h3>
+            <div class="guide-step">
+                <b>01</b><span data-en="Enter at least one source or a Calibre path.">Podaj przynajmniej jedno źródło lub ścieżkę Calibre.</span>
+            </div>
+            <div class="guide-step">
+                <b>02</b><span data-en="Review and edit fetched metadata.">Sprawdź i popraw pobrane dane.</span>
+            </div>
+            <div class="guide-step">
+                <b>03</b><span data-en="Choose exactly what to save.">Zdecyduj, co zapisać do biblioteki.</span>
+            </div>
+        </aside>
+    </div>
+</section>

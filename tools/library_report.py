@@ -1,6 +1,8 @@
 import os
 from pathlib import Path
 
+from tools.library_audit import audit_book, summarize
+
 from tools.calibre_sync import (
     CUSTOM, SAVE_LOCK, STANDARD, metadata_values, opf_metadata, run_calibre,
 )
@@ -29,6 +31,8 @@ def library_report(root, field=DEFAULT_FIELD):
     if not root.is_dir():
         raise ValueError("Nie można otworzyć folderu biblioteki.")
 
+    available = set(STANDARD)
+    items = []
     books = []
     errors = []
     scanned = 0
@@ -59,10 +63,9 @@ def library_report(root, field=DEFAULT_FIELD):
                 errors.append(str(path))
                 continue
 
-            value = values.get(field, "").strip()
-            if field == "Numer tomu" and not values["Seria"].strip():
-                value = ""
-            if not value:
+            available.update(values)
+            items.append(audit_book(folder, filenames, values, STANDARD | CUSTOM))
+            if field in items[-1]["issues"]:
                 books.append({
                     "title": values["Tytuł"],
                     "authors": values["Autorzy"],
@@ -71,4 +74,8 @@ def library_report(root, field=DEFAULT_FIELD):
 
     books.sort(key=lambda book: (book["title"].casefold(), book["folder"].casefold()))
     errors.sort(key=str.casefold)
-    return {"books": books, "scanned": scanned, "errors": errors}
+    items.sort(key=lambda book: (book["title"].casefold(), book["folder"].casefold()))
+    unavailable = sorted(set(CUSTOM) - available)
+    for book in items:
+        book["issues"] = [key for key in book["issues"] if key not in unavailable]
+    return {"unavailable": unavailable, **summarize(items), "books": books, "scanned": scanned, "errors": errors}

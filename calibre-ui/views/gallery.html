@@ -1,0 +1,22 @@
+<section id="covers" class="panel view-off">
+    <div class="tools">
+        <button id="cover-scan" class="primary" data-en="Scan library">Skanuj bibliotekę</button>
+        <select id="cover-filter" class="quiet" aria-label="Stan okładki">
+            <option value="" data-en="All covers">Wszystkie okładki</option>
+            <option value="cover_low" data-en="Height under 1000 px">Wysokość poniżej 1000 px</option>
+            <option value="cover_missing" data-en="Missing">Brak okładki</option>
+            <option value="cover_error" data-en="Unreadable">Błąd odczytu</option>
+            <option value="cover_large" data-en="Over 10 MiB">Powyżej 10 MiB</option>
+        </select>
+        <select class="quiet" id="dimensions" aria-label="Wymiary">
+            <option value="" data-en="Any dimensions">Wszystkie wymiary</option>
+        </select>
+        <input type="search" id="cover-search" placeholder="Tytuł lub autor…" data-placeholder-en="Title or author…" aria-label="Szukaj okładki">
+    </div>
+    <p class="mini" id="gallery-summary" aria-live="polite"></p>
+    <div id="gallery"></div>
+    <div class="tools">
+        <button class="quiet" id="gallery-prev" data-en="← Previous">← Poprzednie</button>
+        <button class="quiet" id="gallery-next" data-en="Next →">Następne →</button>
+    </div>
+</section>

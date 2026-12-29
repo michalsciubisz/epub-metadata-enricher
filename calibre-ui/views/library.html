@@ -1,0 +1,43 @@
+<section aria-labelledby="report-heading" class="panel library-report view-off" id="report">
+    <div class="sectionhead">
+        <h2 data-en="Missing metadata report" id="report-heading">Raport braków metadanych</h2>
+        <button class="quiet" data-en="Synchronize OPF files" id="report-sync" type="button">Synchronizuj pliki OPF</button>
+    </div>
+    <section id="overview" hidden>
+        <div class="metrics" id="totals"></div>
+        <details open>
+            <summary data-en="Issues by category">Braki i ostrzeżenia według kategorii</summary>
+            <div id="breakdown"></div>
+        </details>
+        <p class="mini" id="criteria"></p>
+    </section>
+    <form class="report-form" id="report-form">
+        <div class="report-path mini">
+            <code id="report-root"></code>
+            <button aria-haspopup="dialog" class="quiet" id="report-settings" type="button">
+                <span aria-hidden="true">⚙</span>
+                <span data-en="Change path">Zmień ścieżkę</span>
+            </button>
+        </div>
+        <div class="report-controls">
+            <div>
+                <label data-en="Check field" for="report-field">Sprawdzane pole</label>
+                <select class="quiet" id="report-field">
+                </select>
+            </div>
+            <button class="primary" data-en="Scan library" id="report-scan" type="submit">Skanuj bibliotekę</button>
+        </div>
+    </form>
+    <div class="tools" id="report-tools" hidden>
+        <button type="button" class="quiet" id="start-queue" data-en="Edit filtered books in order">Edytuj wyniki po kolei</button>
+        <button type="button" class="quiet" id="report-download" data-en="Export results to CSV">Eksportuj wyniki do CSV</button>
+    </div>
+    <p aria-live="polite" class="mini" hidden="" id="report-summary"></p>
+    <label data-en="Filter by title, author, ISBN or folder" for="report-search" hidden="" id="report-search-label">Filtruj według tytułu, autora, ISBN lub folderu</label>
+    <input hidden="" id="report-search" type="search"/>
+    <ul aria-label="Książki z brakami" class="report-books" id="report-books"></ul>
+    <details hidden="" id="report-errors">
+        <summary data-en="Paths that could not be read">Ścieżki, których nie udało się odczytać</summary>
+        <ul id="report-error-paths"></ul>
+    </details>
+</section>

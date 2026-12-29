@@ -1,251 +1,47 @@
 <!DOCTYPE html>
-
 <html lang="pl">
 <head>
 <meta charset="utf-8"/>
 <meta name="calibre-metadata-app" content="1"/>
-
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>Metadane do Calibre</title>
-
-
-
 <link rel="icon" type="image/png" href="logo.png"/>
-<link href="style.css" rel="stylesheet"/><script defer="defer" src="script.js"></script></head>
+<link href="style.css" rel="stylesheet"/>
+<script defer src="studio.js"></script>
+<script defer src="js/ui.js"></script>
+<script defer src="js/api.js"></script>
+<script defer src="js/metadata.js"></script>
+<script defer src="js/sources.js"></script>
+<script defer src="js/covers.js"></script>
+<script defer src="js/comparison.js"></script>
+<script defer src="js/save.js"></script>
+<script defer src="js/library.js"></script>
+<script defer src="js/audit.js"></script>
+<script defer src="js/queue.js"></script>
+<script defer src="js/gallery.js"></script>
+<script defer src="js/history.js"></script>
+<script defer src="js/navigation.js"></script>
+<script defer src="js/settings.js"></script>
+<script defer src="script.js"></script>
+</head>
 <body data-variant="workspace">
-<header class="top">
-<div class="brand"><span aria-hidden="true" class="brandmark"><svg fill="none" stroke="currentColor" stroke-width="1.7" viewbox="0 0 24 24"><path d="M4 5h7v15H4zM13 5h7v15h-7zM7 9h1m8 0h1M7 12h1m8 0h1"></path></svg></span><div><strong>Metadata Studio</strong><small>Calibre</small></div></div>
-<div aria-label="Układ interfejsu" class="variant-switch" role="group"><button aria-pressed="true" data-variant-button="workspace" type="button">Workspace</button><button aria-pressed="false" data-variant-button="flow" type="button">Focus Flow</button><button aria-pressed="false" data-variant-button="studio" type="button">Review Studio</button></div><div class="header-actions">
-<label class="sr-only" data-en="Interface language" for="language">Język interfejsu</label>
-<select class="quiet" id="language">
-<option value="pl">Polski</option>
-<option value="en">English</option>
-</select>
-<button aria-pressed="false" class="quiet" data-en="◐ Theme" id="theme" type="button">◐ Motyw</button>
-<button aria-haspopup="dialog" class="quiet" id="library-settings" type="button">
-<span aria-hidden="true">⚙</span>
-<span class="sr-only" data-en="Library settings">Ustawienia biblioteki</span>
-</button>
-</div>
-</header>
+<!-- view: header -->
 <div class="shell">
-<nav aria-label="Nawigacja" class="nav">
-<div class="navlabel" data-en="Workflow">Przestrzeń robocza</div><button aria-controls="sources" aria-current="page" class="navitem" data-view="sources" type="button"><b aria-hidden="true">01</b><span data-en="Sources">Źródła</span><span aria-hidden="true" class="nav-chevron">›</span></button>
-<button aria-controls="results" class="navitem" data-view="results" disabled="" type="button"><b aria-hidden="true">02</b><span data-en="Fetched metadata">Pobrane metadane</span><span aria-hidden="true" class="nav-chevron">›</span></button>
-<button aria-controls="sync-panel" class="navitem" data-view="sync-panel" disabled="" type="button"><b aria-hidden="true">03</b><span data-en="Compare &amp; save">Porównaj i zapisz</span><span aria-hidden="true" class="nav-chevron">›</span></button>
-<div class="navlabel" data-en="Library">Biblioteka</div><button aria-controls="report" class="navitem" data-view="report" type="button"><b aria-hidden="true">▤</b><span data-en="Missing data">Raport braków</span><span aria-hidden="true" class="nav-chevron">›</span></button>
-<div class="side-context"><div class="eyebrow" data-en="CURRENT SESSION">BIEŻĄCA SESJA</div><h3 id="side-title">Brak wczytanej książki</h3><p id="side-sub">Zacznij od wybrania źródeł.</p><progress class="side-progress" id="side-progress-fill" max="3" value="0" aria-labelledby="side-progress-text"></progress><small id="side-progress-text">0 / 3 etapów</small></div><div class="nav-spacer"></div><button class="side-button" id="side-settings" type="button"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewbox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"></path></svg><span data-en="Library settings">Ustawienia biblioteki</span></button><button class="side-button" id="side-shortcuts" type="button"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewbox="0 0 24 24"><rect height="12" rx="2" width="18" x="3" y="6"></rect><path d="M6 10h2m2 0h2m2 0h2m2 0h1M6 14h2m2 0h7"></path></svg><span lang="en">Keyboard shortcuts</span></button></nav>
+<!-- view: navigation -->
 <main>
+<div id="edition-warning" class="notice" role="status" hidden></div>
 <div class="intro"><div class="intro-copy"><div class="eyebrow" id="page-eyebrow">PRZESTRZEŃ ROBOCZA / 01</div><h1 id="page-title" tabindex="-1">Źródła danych</h1><p id="page-desc">Wybierz źródła i przygotuj dane książki do edycji.</p></div></div>
-<section aria-labelledby="report-heading" class="panel library-report view-off" id="report">
-<div class="sectionhead">
-<h2 data-en="Missing metadata report" id="report-heading">Raport braków metadanych</h2>
-<button class="quiet" data-en="Synchronize OPF files" id="report-sync" type="button">Synchronizuj pliki OPF</button>
-</div>
-<form class="report-form" id="report-form">
-<div class="report-path mini">
-<code id="report-root"></code>
-<button aria-haspopup="dialog" class="quiet" id="report-settings" type="button">
-<span aria-hidden="true">⚙</span>
-<span data-en="Change path">Zmień ścieżkę</span>
-</button>
-</div>
-<div class="report-controls">
-<div>
-<label data-en="Check field" for="report-field">Sprawdzane pole</label>
-<select class="quiet" id="report-field"></select>
-</div>
-<button class="primary" data-en="Scan library" id="report-scan" type="submit">Skanuj bibliotekę</button>
-</div>
-</form>
-<p aria-live="polite" class="mini" hidden="" id="report-summary"></p>
-<label data-en="Filter by title or folder" for="report-search" hidden="" id="report-search-label">Filtruj według tytułu lub folderu</label>
-<input hidden="" id="report-search" type="search"/>
-<ul aria-label="Książki z brakami" class="report-books" id="report-books"></ul>
-<details hidden="" id="report-errors">
-<summary data-en="Paths that could not be read">Ścieżki, których nie udało się odczytać</summary>
-<ul id="report-error-paths"></ul>
-</details>
-</section>
-<section aria-labelledby="sources-heading" class="panel sources" id="sources">
-<div class="sectionhead flow-source-heading">
-<div>
-<h1 data-en="Data sources" id="sources-heading" tabindex="-1">Źródła danych</h1>
-<p data-en="Load metadata from a book website or from Calibre.">Wczytaj metadane ze strony książki lub z Calibre.</p>
-</div>
-</div>
-<div class="flow-source-content">
-<p class="flow-source-guide" data-en="You can use either website or both. To view the current Calibre metadata, enter only the book path.">Możesz podać jeden link lub oba. Żeby sprawdzić bieżące metadane Calibre, wystarczy ścieżka do książki.</p>
-<div class="sourcegrid">
-<article class="source">
-<div class="sourcehead">
-<span aria-hidden="true" class="sourceicon lc">L</span>
-<div>
-<h3>Lubimyczytać</h3>
-<p data-en="Use it to supplement metadata or find a specific edition.">Pomaga uzupełnić metadane lub znaleźć konkretne wydanie.</p>
-</div>
-<span class="source-badge" data-en="Optional">Opcjonalne</span>
-</div>
-<label class="source-toggle">
-<input checked="" id="lc-enabled" role="switch" type="checkbox"/>
-<span data-en="Use this source">Użyj tego źródła</span>
-</label>
-<label data-en="Edition link" for="lc-url">Link do wydania</label>
-<input id="lc-url" placeholder="https://lubimyczytac.pl/ksiazka/…" type="url"/>
-<div class="sourcefoot">
-<a class="textbtn image-search" data-en="Search images" hidden="" id="lc-images" rel="noopener noreferrer" target="_blank">Szukaj obrazów</a>
-<button class="quiet" data-en="Clear field" data-source="lc" type="button">Wyczyść pole</button>
-</div>
-</article>
-<article class="source">
-<div class="sourcehead">
-<span aria-hidden="true" class="sourceicon gr">g</span>
-<div>
-<h3>Goodreads</h3>
-<p data-en="Provides edition details and book tags.">Dostarcza dane wydania i tagi książki.</p>
-</div>
-<span class="source-badge" data-en="Optional">Opcjonalne</span>
-</div>
-<label class="source-toggle">
-<input checked="" id="gr-enabled" role="switch" type="checkbox"/>
-<span data-en="Use this source">Użyj tego źródła</span>
-</label>
-<label data-en="Edition link" for="gr-url">Link do wydania</label>
-<input id="gr-url" placeholder="https://www.goodreads.com/book/show/…" type="url"/>
-<div class="sourcefoot">
-<a class="textbtn image-search" data-en="Search images" hidden="" id="gr-images" rel="noopener noreferrer" target="_blank">Szukaj obrazów</a>
-<button class="quiet" data-en="Clear field" data-source="gr" type="button">Wyczyść pole</button>
-</div>
-</article>
-</div>
-<div class="source-copy-actions">
-<button class="quiet" data-en="Replace links from open tabs" hidden="" id="refresh-source-links" type="button">Podmień linki z otwartych kart</button>
-</div>
-<div class="flow-calibre">
-<h3 data-en="Link to a Calibre record">Połączenie z wpisem w Calibre</h3>
-<p data-en="Enter the metadata.opf path or book folder to view or compare the current Calibre metadata.">Wskaż plik metadata.opf albo folder książki, aby odczytać lub porównać bieżące metadane Calibre.</p>
-<label data-en="Path to metadata.opf or the book folder" for="opf-path">Ścieżka do pliku metadata.opf lub folderu książki</label>
-<input id="opf-path" placeholder="C:\Calibre Library\Autor\Książka (27)\metadata.opf" spellcheck="false" type="text"/>
-<div class="source-copy-actions">
-<button class="quiet" data-en="Copy title" disabled="" id="source-copy-title" type="button">Kopiuj tytuł</button>
-<button aria-keyshortcuts="Control+Shift+5" class="quiet" disabled="" id="source-copy-title-authors" type="button"><span data-en="Copy title and authors">Kopiuj tytuł i autorów</span> <kbd>Ctrl+Shift+5</kbd></button>
-</div>
-</div>
-<div class="actions">
-<label class="source-toggle">
-<input id="skip-results" role="switch" type="checkbox"/>
-<span data-en="Go straight to comparison after loading">Po pobraniu przejdź od razu do porównania</span>
-</label>
-<button aria-keyshortcuts="Control+Shift+6" class="primary" id="extract" type="button"><span data-en="Load metadata">Wczytaj metadane</span> <kbd>Ctrl+Shift+6</kbd></button>
-</div>
-<aside class="source-visual"><div class="eyebrow" data-en="EDITION WORKSPACE">KARTA WYDANIA</div><div aria-hidden="true" class="art"><svg fill="none" stroke="currentColor" stroke-width="1.7" viewbox="0 0 120 120"><rect fill="currentColor" fill-opacity=".06" height="80" rx="5" width="54" x="20" y="12"></rect><path d="M28 12v80M37 24h27M37 30h18M37 72h26M37 78h17"></path><rect fill="var(--surface)" height="66" rx="5" width="50" x="52" y="40"></rect><path d="M61 52h31M61 60h22M61 76h31M61 84h17M61 92h25"></path><circle cx="94" cy="36" fill="var(--accent-soft)" r="11"></circle><path d="m89 36 3 3 6-7"></path></svg></div><h3 data-en="From source to library">Od źródła do biblioteki</h3><div class="guide-step"><b>01</b><span data-en="Enter at least one source or a Calibre path.">Podaj przynajmniej jedno źródło lub ścieżkę Calibre.</span></div><div class="guide-step"><b>02</b><span data-en="Review and edit fetched metadata.">Sprawdź i popraw pobrane dane.</span></div><div class="guide-step"><b>03</b><span data-en="Choose exactly what to save.">Zdecyduj, co zapisać do biblioteki.</span></div></aside></div>
-</section>
-<section aria-labelledby="results-heading" class="panel results view-off" hidden="" id="results">
-<div class="sectionhead">
-<div>
-<h2 data-en="Fields to copy to Calibre" id="results-heading">Pola do wklejenia w Calibre</h2>
-<p hidden="" id="metadata-sources"></p>
-<p data-en="You can edit any fetched field before copying it.">Każde pobrane pole możesz edytować przed skopiowaniem.</p>
-</div>
-</div>
-<div class="book">
-<div aria-hidden="true" class="bookicon">▤</div>
-<div>
-<h3 id="book-title"></h3>
-<span id="book-sub"></span>
-</div>
-</div>
-<div class="metadata-tools"><input aria-label="Szukaj pola" id="metadata-search" placeholder="Szukaj pola…" data-placeholder-en="Search fields…" type="search"/><button class="quiet" data-en="Copy all fields" id="copy-all" type="button">Kopiuj wszystkie pola</button></div><p class="empty-state" data-en="No matching fields." hidden="" id="metadata-empty">Brak pasujących pól.</p><div class="fieldgroups" id="fields"></div>
-<div class="flow-next"><button class="quiet" data-en="← Sources" id="back-sources" type="button">← Źródła</button>
-<button aria-keyshortcuts="Control+Shift+7" class="primary" hidden="" id="review-next" type="button"><span data-en="Compare and save →">Porównaj i zapisz →</span> <kbd>Ctrl+Shift+7</kbd></button>
-</div>
-</section>
-<section aria-labelledby="sync-heading" class="panel view-off" hidden="" id="sync-panel">
-<div class="sectionhead">
-<div>
-<h2 data-en="Save to Calibre" id="sync-heading">Zapis do Calibre</h2>
-<p data-en="Review the proposed changes and select the fields to save.">Porównaj dane i zaznacz pola do zapisania.</p>
-</div>
-</div>
-<div hidden="" id="sync-review">
-<div class="sync-bookbar"><h3 id="sync-book"></h3></div>
-<div class="review-stats"><div class="review-stat"><strong id="stat-missing">0</strong><small data-en="Missing values">Do uzupełnienia</small></div><div class="review-stat"><strong id="stat-changed">0</strong><small data-en="Different values">Zmienione wartości</small></div><div class="review-stat"><strong id="stat-selected">0</strong><small data-en="Selected to save">Wybrane do zapisu</small></div></div><aside class="review-inspector"><section aria-labelledby="cover-heading" class="covers">
-<h3 data-en="Book cover" id="cover-heading">Okładka</h3>
-<div class="cover-grid">
-<div>
-<h4 data-en="Current cover">Obecna okładka</h4>
-<button aria-haspopup="dialog" class="cover-zoom" hidden="" id="current-cover-button" type="button">
-<span class="sr-only" data-en="Enlarge current cover">Powiększ obecną okładkę</span>
-<img alt="" id="current-cover"/>
-</button>
-<p class="mini cover-size" hidden="" id="current-cover-size"></p>
-<p class="mini" data-en="No JPG cover" id="no-cover">Brak okładki JPG</p>
-</div>
-<div>
-<label data-en="Replacement cover (JPG or WebP)" for="cover-file">Nowa okładka (JPG lub WebP)</label>
-<div class="cover-file-actions">
-<input accept=".jpg,.jpeg,.webp,image/jpeg,image/webp" id="cover-file" type="file"/>
-<a class="quiet" data-en="Search for a cover" hidden="" id="cover-images" rel="noopener noreferrer" target="_blank">Szukaj okładki</a>
-</div>
-<div aria-hidden="true" class="cover-placeholder"><div><svg fill="none" stroke-width="1.5" viewbox="0 0 24 24"><rect height="18" rx="2" width="16" x="4" y="3"></rect><path d="m5 17 5-6 4 4 2-2 4 4"></path><circle cx="15" cy="8" r="1.5"></circle></svg><span data-en="Drop JPG / WebP here">Upuść JPG / WebP tutaj</span></div></div><button aria-haspopup="dialog" class="cover-zoom" hidden="" id="new-cover-button" type="button">
-<span class="sr-only" data-en="Enlarge replacement cover">Powiększ nową okładkę</span>
-<img alt="" id="new-cover"/>
-</button>
-<p class="mini cover-size" hidden="" id="new-cover-size"></p>
-<div class="cover-choice"><input disabled="" id="cover-pick" role="switch" type="checkbox"/><label data-en="Replace current cover" for="cover-pick">Nadpisz obecną okładkę</label></div>
-</div>
-</div>
-</section><div class="review-jumps"><h3 data-en="Jump to section">Przejdź do sekcji</h3><div id="review-jump-list"></div></div></aside>
-<div class="sync-toolbar">
-<div><h3 data-en="Metadata comparison">Porównanie metadanych</h3><p class="mini" id="sync-count" role="status"></p></div>
-<div class="sync-tools">
-<button class="quiet" data-en="Select changes" id="sync-select-all" type="button">Zaznacz zmiany</button>
-<button class="quiet" data-en="Fill missing only" id="sync-select-missing" type="button">Tylko brakujące</button>
-<button class="quiet" data-en="Clear selection" id="sync-clear" type="button">Odznacz wszystko</button>
-</div>
-<div class="review-filterbar"><label class="sync-filter"><input id="sync-filter" role="switch" type="checkbox"/><span data-en="Show changes only">Pokaż tylko różnice</span></label><input aria-label="Szukaj w porównaniu" id="review-search" placeholder="Szukaj pola…" data-placeholder-en="Search fields…" type="search"/></div>
-</div>
-<div aria-hidden="true" class="sync-columns"><span data-en="Field / selection">Pole / wybór</span><span data-en="Current in Calibre">Obecnie w Calibre</span><span data-en="Proposed value">Proponowana wartość</span></div>
-<div id="sync-fields"></div><p class="empty-state" data-en="No fields match the filter." hidden="" id="review-empty">Brak pól pasujących do filtra.</p>
-<div class="actions sync-footer">
-<div>
-<strong aria-live="polite" id="sync-summary"></strong>
-<p class="mini" data-en="A month-only date is saved as the first day of that month.">Data z samym miesiącem i rokiem zostanie zapisana jako pierwszy dzień miesiąca.</p>
-</div>
-<button aria-keyshortcuts="Control+Shift+8" class="primary" id="sync-save" type="button"><span data-en="Save selected changes">Zapisz wybrane zmiany</span> <kbd>Ctrl+Shift+8</kbd></button>
-</div>
-</div>
-</section>
+<!-- view: gallery -->
+<!-- view: history -->
+<!-- view: library -->
+<!-- view: sources -->
+<!-- view: metadata -->
+<!-- view: comparison -->
 </main>
 </div>
-<dialog aria-labelledby="library-settings-title" class="cover-dialog settings-dialog" id="library-dialog">
-<form id="library-settings-form">
-<h2 data-en="Library settings" id="library-settings-title">Ustawienia biblioteki</h2>
-<label data-en="Library folder path" for="library-root">Ścieżka folderu biblioteki</label>
-<input autofocus="" id="library-root" required="" spellcheck="false" type="text"/>
-<div class="settings-actions">
-<button class="quiet" data-en="Cancel" id="library-settings-cancel" type="button">Anuluj</button>
-<button class="primary" data-en="Save" id="library-settings-save" type="submit">Zapisz</button>
-</div>
-</form>
-</dialog>
-<dialog aria-labelledby="cover-dialog-title" class="cover-dialog" id="cover-dialog">
-<header class="cover-dialog-bar">
-<div>
-<h2 data-en="Cover preview" id="cover-dialog-title">Podgląd okładki</h2>
-<p class="mini" id="cover-dialog-size"></p>
-</div>
-<div class="cover-dialog-actions">
-<button aria-pressed="false" class="quiet" data-en="Actual size (100%)" id="cover-scale" type="button">Rozmiar rzeczywisty (100%)</button>
-<form method="dialog">
-<button autofocus="" class="quiet" data-en="Close" type="submit">Zamknij</button>
-</form>
-</div>
-</header>
-<div class="cover-stage">
-<img alt="" id="cover-large"/>
-</div>
-</dialog>
+<!-- view: settings -->
+<!-- view: cover-dialogs -->
 <div aria-atomic="true" id="toast" role="status"></div>
-<dialog class="cover-dialog settings-dialog" id="shortcut-dialog" lang="en" aria-labelledby="shortcut-heading"><form method="dialog"><h2 id="shortcut-heading">Keyboard shortcuts</h2><p><kbd>Ctrl+Shift+5</kbd> <span>Copy title and authors in Sources</span></p><p><kbd>Ctrl+Shift+6</kbd> <span>Load metadata in Sources</span></p><p><kbd>Ctrl+Shift+7</kbd> <span>Open comparison from Fetched metadata</span></p><p><kbd>Ctrl+Shift+8</kbd> <span>Save selected changes in Compare and save</span></p><p><kbd>Ctrl+Shift+9</kbd> <span>Open the first visible book from the Missing data report in Sources</span></p><p><kbd>Esc</kbd> <span>Close dialog</span></p><div class="settings-actions"><button class="primary">Close</button></div></form></dialog></body>
+<!-- view: shortcuts -->
+</body>
 </html>

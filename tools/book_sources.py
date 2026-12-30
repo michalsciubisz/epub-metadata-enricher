@@ -149,10 +149,16 @@ def extract_request(payload):
         gr_url, gr_html = "", ""
 
     lc_html = ""
+    lc_error = ""
     if lc_url:
         lc_html = pages.get("lc")
         if not lc_html:
-            lc_url, lc_html = download_html(lc_url, LUBIMYCZYTAC)
+            try:
+                lc_url, lc_html = download_html(lc_url, LUBIMYCZYTAC)
+            except ValueError as error:
+                if not gr_url:
+                    raise
+                lc_url, lc_error = "", str(error)
     fields, warning = extract(lc_url, lc_html, gr_url, gr_html)
     if gr_url and not fields["source_titles"]["gr"]:
         goodreads_error = GoodreadsUnavailable(
@@ -163,7 +169,12 @@ def extract_request(payload):
         fields, warning = extract(lc_url, lc_html, "", "")
 
     if lc_url and not fields["source_titles"]["lc"]:
-        raise ValueError("Lubimyczytać: pobrana strona nie zawiera danych książki.")
+        lc_error = "Lubimyczytać: pobrana strona nie zawiera danych książki."
+        if not gr_url:
+            raise ValueError(lc_error)
+        fields, warning = extract("", "", gr_url, gr_html)
+    if lc_error:
+        warning = (lc_error + " " + warning).strip()
     return {
         "fields": fields, "warning": warning, "record": record,
         "browser_sources": [key for key, title in fields["source_titles"].items() if title and pages.get(key)],

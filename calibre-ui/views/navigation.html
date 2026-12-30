@@ -1,0 +1,29 @@
+<nav aria-label="Nawigacja" class="nav">
+    <div class="navlabel" data-en="Workflow">Przestrzeń robocza</div>
+    <button aria-controls="sources" aria-current="page" class="navitem" data-view="sources" type="button"><b aria-hidden="true">01</b><span data-en="Sources">Źródła</span><span aria-hidden="true" class="nav-chevron">›</span></button>
+    <button aria-controls="results" class="navitem" data-view="results" disabled="" type="button"><b aria-hidden="true">02</b><span data-en="Fetched metadata">Pobrane metadane</span><span aria-hidden="true" class="nav-chevron">›</span></button>
+    <button aria-controls="sync-panel" class="navitem" data-view="sync-panel" disabled="" type="button"><b aria-hidden="true">03</b><span data-en="Compare &amp; save">Porównaj i zapisz</span><span aria-hidden="true" class="nav-chevron">›</span></button>
+    <section id="queue" hidden>
+        <strong id="queue-count"></strong>
+        <button id="queue-next" class="quiet" data-en="Skip →">Pomiń →</button>
+        <button id="queue-end" class="textbtn" data-en="End queue">Zakończ kolejkę</button>
+    </section>
+    <div class="side-context">
+        <div class="eyebrow" data-en="CURRENT SESSION">BIEŻĄCA SESJA</div>
+        <h3 id="side-title">Brak wczytanej książki</h3>
+        <p id="side-sub">Zacznij od wybrania źródeł.</p>
+        <progress class="side-progress" id="side-progress-fill" max="3" value="0" aria-labelledby="side-progress-text"></progress><small id="side-progress-text">0 / 3 etapów</small>
+    </div>
+    <div class="nav-spacer"></div>
+    <button class="side-button" id="side-settings" type="button">
+        <svg fill="none" stroke="currentColor" stroke-width="1.6" viewbox="0 0 24 24">
+            <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"></path>
+        </svg>
+        <span data-en="Library settings">Ustawienia biblioteki</span></button>
+    <button class="side-button" id="side-shortcuts" type="button">
+        <svg fill="none" stroke="currentColor" stroke-width="1.6" viewbox="0 0 24 24">
+            <rect height="12" rx="2" width="18" x="3" y="6"></rect>
+            <path d="M6 10h2m2 0h2m2 0h2m2 0h1M6 14h2m2 0h7"></path>
+        </svg>
+        <span data-en="Keyboard shortcuts">Skróty klawiszowe</span></button>
+</nav>

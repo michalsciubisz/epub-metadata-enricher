@@ -1,25 +1,21 @@
 import json
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 from threading import Timer
 
 from tools.book_sources import GoodreadsUnavailable, extract_request
 from tools.calibre_sync import BookFolderInUse, sync_request
 from tools.library_report import DEFAULT_FIELD, LIBRARY_ROOT, library_report, synchronize_opf
 
+from tools.frontend import UI, frontend_assets, index_html
+from tools.profiles import profiles
+from tools.activity import preferences, history
+from tools.library_audit import cover_limit, library_thumbnail
 from tools.library_settings import read_library_root, save_library_root
 
-UI = Path(__file__).resolve().parent / "calibre-ui"
 SETTINGS_FILE = UI.parent / ".metadata-filler-settings.json"
-ASSETS = {
-    "/": ("index.html", "text/html"),
-    "/index.html": ("index.html", "text/html"),
-    "/style.css": ("style.css", "text/css"),
-    "/script.js": ("script.js", "text/javascript"),
-    "/logo.png": ("../graphics/logo.png", "image/png"),
-    "/favicon.ico": ("../graphics/logo.png", "image/png"),
-}
+LOCAL = UI.parent / ".studio"
+ASSETS = frontend_assets()
 MAX_BYTES = 32 * 1024 * 1024
 
 
@@ -32,10 +28,13 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header(
             "Content-Security-Policy",
-            "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+            "default-src 'self'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
         )
-        self.end_headers()
-        self.wfile.write(body)
+        try:
+            self.end_headers()
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionAbortedError, ConnectionResetError):
+            self.close_connection = True
 
     def send_json(self, status, data):
         self.send_content(status, "application/json", json.dumps(data).encode("utf-8"))
@@ -58,6 +57,9 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self.send_json(200, {"library_root": str(root)})
             return
+        if self.path in ("/", "/index.html"):
+            self.send_content(200, "text/html", index_html().encode("utf-8"))
+            return
         asset = ASSETS.get(self.path)
         if asset is None:
             self.send_error(404)
@@ -70,6 +72,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(403)
             return
         if self.path not in (
+            "/api/calibre/profiles", "/api/calibre/preferences", "/api/calibre/thumbnail", "/api/calibre/history",
             "/api/extract", "/api/calibre/read", "/api/calibre/save",
             "/api/calibre/report", "/api/calibre/report-sync", "/api/calibre/settings",
         ):
@@ -89,6 +92,20 @@ class Handler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(length))
             if not isinstance(payload, dict):
                 raise ValueError("Brakuje pól formularza.")
+            if self.path == "/api/calibre/profiles":
+                self.send_json(200, profiles(LOCAL, payload))
+                return
+            if self.path == "/api/calibre/preferences":
+                self.send_json(200, {"appearance": preferences(LOCAL, payload.get("appearance")),
+                                     "limit": cover_limit()})
+                return
+            if self.path == "/api/calibre/history":
+                self.send_json(200, history(LOCAL, payload.get("key")))
+                return
+            if self.path == "/api/calibre/thumbnail":
+                root = read_library_root(SETTINGS_FILE, LIBRARY_ROOT)
+                self.send_content(200, "image/jpeg", library_thumbnail(root, payload.get("folder")))
+                return
             if self.path == "/api/calibre/settings":
                 root = save_library_root(SETTINGS_FILE, payload.get("library_root"))
                 self.send_json(200, {"library_root": str(root)})
@@ -105,7 +122,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(200, {**report, "library_root": str(root)})
                 return
             if self.path != "/api/extract":
-                data = sync_request(payload, save=self.path.endswith("/save"))
+                data = sync_request(payload, save=self.path.endswith("/save"), archive=LOCAL / "originals")
                 self.send_json(200, data)
                 return
             data = extract_request(payload)
@@ -118,8 +135,8 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError as error:
             self.send_json(400, {"error": str(error)})
         except Exception:
-            self.log_error("Błąd parsera metadanych")
-            self.send_json(500, {"error": "Nie udało się przeanalizować HTML."})
+            self.log_error("Błąd operacji %s", self.path)
+            self.send_json(500, {"error": "Nie udało się wykonać operacji. Sprawdź dostęp do plików."})
         else:
             self.send_json(200, data)
 

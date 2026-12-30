@@ -1,0 +1,21 @@
+<dialog aria-labelledby="library-settings-title" class="cover-dialog settings-dialog" id="library-dialog">
+    <form id="library-settings-form">
+        <h2 data-en="Library settings" id="library-settings-title">Ustawienia biblioteki</h2>
+        <label data-en="Library folder path" for="library-root">Ścieżka folderu biblioteki</label>
+        <input autofocus="" id="library-root" required="" spellcheck="false" type="text"/>
+        <label for="layout" data-en="Editor layout">Układ edytora</label>
+        <select id="layout" class="quiet">
+            <option value="auto" data-en="Automatic">Automatyczny</option>
+            <option value="workspace" data-en="Standard">Standardowy</option>
+            <option value="flow" data-en="Compact">Kompaktowy</option>
+            <option value="studio" data-en="Extended">Rozszerzony</option>
+        </select>
+        <h3 data-en="Cover quality">Jakość okładek</h3>
+        <p id="cover-limit" class="mini"></p>
+        <p class="mini" data-en="To adjust the limit in Calibre open Preferences → Tweaks → maximum_cover_size. Larger images use more space.">Limit zmienisz w Calibre w Preferencjach → Dostrajanie → maximum_cover_size. Większe obrazy zajmują więcej miejsca.</p>
+        <div class="settings-actions">
+            <button class="quiet" data-en="Cancel" id="library-settings-cancel" type="button">Anuluj</button>
+            <button class="primary" data-en="Save" id="library-settings-save" type="submit">Zapisz</button>
+        </div>
+    </form>
+</dialog>

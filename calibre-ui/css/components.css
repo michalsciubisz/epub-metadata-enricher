@@ -1,0 +1,65 @@
+/* Controls shared by multiple views. */
+.cover-choice,.sync-filter { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; }
+.cover-choice input,.sync-filter input,.sync-choice input {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+.source-toggle input[type=checkbox],.sync-filter input[type=checkbox],.cover-choice input[type=checkbox] {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-grid;
+    place-items: center;
+    position: relative;
+    width: 38px!important;
+    height: 22px!important;
+    min-height: 22px!important;
+    flex: 0 0 38px;
+    margin: 0!important;
+    padding: 0;
+    border-radius: 20px;
+    border: 1px solid var(--muted);
+    background: var(--line);
+    cursor: pointer;
+    vertical-align: middle;
+}
+.source-toggle input[type=checkbox]:before,.sync-filter input[type=checkbox]:before,.cover-choice input[type=checkbox]:before {
+    content: '';
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--surface);
+    left: 3px;
+    box-shadow: 0 1px 3px #0003;
+    transition: transform .15s;
+}
+.source-toggle input:checked,.sync-filter input:checked,.cover-choice input:checked {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+.source-toggle input:checked:before,.sync-filter input:checked:before,.cover-choice input:checked:before {
+    transform: translateX(16px);
+}
+.report-books li small,#changes small,#gallery small,#edition-fields small,.cover-grid small {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin: 4px 0;
+}
+#gallery article,#changes details,#editions {
+    border: 1px solid var(--line);
+    padding: 14px;
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+#overview summary,#editions summary,#changes summary { cursor: pointer; font-size: 15px; font-weight: 650; }
+#changes details,#editions { margin-bottom: 10px; }
+.modules,.tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.tools { margin-block: 14px; }
+.tools input { flex: 1; min-width: 160px; }
+.tools > * { max-width: 100%; }
+body input[type=checkbox]:disabled { opacity: .45; cursor: not-allowed; }

@@ -15,47 +15,71 @@ function demoResponse(data, ok = true) {
     return {ok, json: async () => structuredClone(data)};
 }
 
-async function demoJpeg(base64) {
-    if (base64.startsWith("/9j/")) return base64;
-    const image = new Image();
-    image.src = "data:image/webp;base64," + base64;
-    await image.decode();
-    const canvas = document.createElement("canvas");
-    canvas.width = image.naturalWidth;
-    canvas.height = image.naturalHeight;
-    const context = canvas.getContext("2d");
-    context.fillStyle = "white";
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(image, 0, 0);
-    return canvas.toDataURL("image/jpeg", .95).split(",")[1];
-}
+let demoProfiles = {items:[], active:"default"};
 
-window.fetch = async (url, options) => {
+Studio.demoRequest = async (url,options) => {
     const data = options?.body ? JSON.parse(options.body) : {};
-    switch (url) {
-        case "/api/extract": {
-            if (!data["lc-url"] && !data["gr-url"]) {
-                return demoResponse({fields: {}, record: demoRecord});
+    const record = demoRecordAt(data.path || data.folder);
+    switch(url) {
+        case "/api/calibre/profiles": {
+            const key = "studio-demo-profiles";
+            if (data.items) demoProfiles = data;
+            try {
+                if (data.items) localStorage.setItem(key, JSON.stringify(data));
+                else demoProfiles = JSON.parse(localStorage.getItem(key) || "null") || demoProfiles;
+            } catch {
+                // Storage may be unavailable for local files. Keep this session usable.
             }
-            const fields = structuredClone(DEMO_FIELDS);
-            if (!data["gr-url"]) {
-                fields.source_titles.gr = "";
-                fields["Tagi"] = "";
-            }
-            if (!data["lc-url"]) {
-                fields.source_titles.lc = "";
-                fields["Uniwersum"] = "";
-            }
-            return demoResponse({fields, record: data.path ? demoRecord : null});
+            return demoResponse(demoProfiles);
         }
-        case "/api/calibre/read":
-            return demoResponse(demoRecord);
-        case "/api/calibre/report-sync":
-        case "/api/calibre/report": {
-            const books = demoBooks
-                .filter((_, index) => data.field === "Tytuł oryginału" || index % 2 === 0)
-                .map((book, index) => ({...book, folder: demoRoot + "\\" + book.title + " (" + (27 + index) + ")"}));
-            return demoResponse({books, scanned: demoBooks.length, errors: [], library_root: demoRoot});
+        case "/api/calibre/preferences":
+            if (data.appearance) demoPrefs = data.appearance;
+            return demoResponse({appearance:demoPrefs,limit:[1650,2200]});
+        case "/api/calibre/thumbnail":
+            return new Response(Uint8Array.from(atob(record.cover),c=>c.charCodeAt(0)),{headers:{"Content-Type":"image/jpeg"}});
+        case "/api/calibre/history":
+            return demoResponse(data.key ? {cover:demoCopies.get(data.key)} : {changes:demoHistory});
+        case "/api/calibre/report":
+        case "/api/calibre/report-sync": return demoReport();
+        case "/api/calibre/read": return demoResponse(record);
+        case "/api/extract": {
+            if (!data["lc-url"] && !data["gr-url"]) return demoResponse({fields:{},record});
+            const fields = structuredClone(DEMO_FIELDS);
+            fields["Tytuł"] = record.current["Tytuł"];
+            fields.Autorzy = record.current.Autorzy;
+            fields.editions = {};
+            if (data["lc-url"]) fields.editions.lc = {...fields,editions:null, isbn:"9788381883291"};
+            else fields.source_titles.lc = "";
+            if (data["gr-url"]) fields.editions.gr = {...fields,editions:null,"Tytuł":"Dune","Język":"English",isbn:"9780441172719",Wydawca:"Ace",Opis:"On the desert planet Arrakis, Paul Atreides faces his destiny."};
+            else {fields.source_titles.gr = "";fields.Tagi = "";}
+            return demoResponse({fields,record:data.path ? record:null});
+        }
+        case "/api/calibre/save": {
+            const key = String(demoHistory.length+1);
+            const old = {}, updated = {};
+            for (const [k,v] of Object.entries(data.fields)) {
+                old[k] = record.current[k];
+                if (data.modes?.[k] === "merge") {
+                    const values = new Map();
+                    for (const item of (old[k]+","+v).split(",").map(s=>s.trim()).filter(Boolean)) {
+                        const id = (k==="Ids" ? item.split(":")[0] : item).toLowerCase();
+                        if (k==="Ids" && values.has(id) && values.get(id)!==item)
+                            return demoResponse({error:"Konflikt identyfikatora "+id},false);
+                        values.set(id,item);
+                    }
+                    updated[k] = [...values.values()].join(", ");
+                } else updated[k]=v;
+            }
+            if (data.cover) {
+                demoCopies.set(key,record.cover);
+                record.cover = await demoJpeg(data.cover,data.keep_size);
+            }
+            Object.assign(record.current,updated);
+            record.applied=Object.keys(updated).concat(data.cover?["cover"]:[]);
+            record.folder=demoPath(demoItems.indexOf(record));
+            demoHistory.unshift({time:new Date().toLocaleString(),key,title:record.current["Tytuł"],uuid:record.uuid,
+                folder:record.folder,old,new:updated,applied:record.applied});
+            return demoResponse(record);
         }
         case "/api/calibre/settings":
             if (options?.method === "POST") {
@@ -72,11 +96,6 @@ window.fetch = async (url, options) => {
                 }
             }
             return demoResponse({library_root: demoRoot});
-        case "/api/calibre/save":
-            if (data.cover) demoRecord.cover = await demoJpeg(data.cover);
-            Object.assign(demoRecord.current, data.fields);
-            demoRecord.applied = Object.keys(data.fields).concat(data.cover ? ["cover"] : []);
-            return demoResponse(demoRecord);
         default:
             return demoResponse({error: "Wywołanie jest niedostępne w makiecie."}, false);
     }

@@ -216,32 +216,8 @@ def goodreads_metadata(soup, book_id):
     }
 
 
-def extract(lubimy_url, lubimy_html, goodreads_url, goodreads_html):
-    lc_url, _ = book_url(lubimy_url, *LUBIMYCZYTAC)
-    gr_url, gr_id = book_url(goodreads_url, *GOODREADS)
-    if not any((lc_url, gr_url, lubimy_html.strip(), goodreads_html.strip())):
-        raise ValueError("Wklej co najmniej jeden adres lub fragment HTML.")
-    lc = lubimy_metadata(BeautifulSoup(lubimy_html, "html.parser"))
-    gr = goodreads_metadata(BeautifulSoup(goodreads_html, "html.parser"), gr_id)
-    use_lubimy = bool(lc_url or lubimy_html.strip())
-    edition = lc if use_lubimy else gr
-    isbn = edition["isbn"] or gr["isbn"]
-    identifiers = []
-    if isbn:
-        identifiers.append(f"isbn:{isbn}")
-    if lc_url:
-        identifiers.append(f"url:{lc_url}")
-    if gr_url:
-        identifiers.append(f"goodreads:{gr_id}")
-    if gr["asin"]:
-        identifiers.append(f'asin:{gr["asin"]}')
-    fields = {"Ids": ", ".join(identifiers), "Tagi": gr["Tagi"]}
-    fields.update({key: value for key, value in edition.items() if key not in ("isbn", "asin", "Tagi")})
-    for key in ("Opis", "Tytuł oryginału"):
-        fields[key] = fields[key] or gr[key]
-    fields["source_titles"] = {"lc": lc["Tytuł"], "gr": gr["Tytuł"]}
-    language = fields["Język"]
-    fields["Język"] = {
+def normalized_language(language):
+    return {
         "polski": "Polish", "pl": "Polish", "pol": "Polish",
         "angielski": "English", "en": "English", "eng": "English",
         "niemiecki": "German", "de": "German", "deu": "German",
@@ -251,7 +227,48 @@ def extract(lubimy_url, lubimy_html, goodreads_url, goodreads_html):
         "ukraiński": "Ukrainian", "uk": "Ukrainian", "ukr": "Ukrainian",
         "rosyjski": "Russian", "ru": "Russian", "rus": "Russian",
     }.get(language.casefold(), language)
+
+
+def extract(lubimy_url, lubimy_html, goodreads_url, goodreads_html):
+    lc_url, _ = book_url(lubimy_url, *LUBIMYCZYTAC)
+    gr_url, gr_id = book_url(goodreads_url, *GOODREADS)
+    if not any((lc_url, gr_url, lubimy_html.strip(), goodreads_html.strip())):
+        raise ValueError("Wklej co najmniej jeden adres lub fragment HTML.")
+    lc = lubimy_metadata(BeautifulSoup(lubimy_html, "html.parser"))
+    gr = goodreads_metadata(BeautifulSoup(goodreads_html, "html.parser"), gr_id)
+    use_lubimy = bool(lc_url or lubimy_html.strip())
+    edition = lc if use_lubimy else gr
+    isbn = edition["isbn"]
+    identifiers = []
+    if isbn:
+        identifiers.append(f"isbn:{isbn}")
+    if lc_url:
+        identifiers.append(f"url:{lc_url}")
+    if gr_url:
+        identifiers.append(f"goodreads:{gr_id}")
+    if gr["asin"] and (not use_lubimy or (isbn and isbn == gr["isbn"])):
+        identifiers.append(f'asin:{gr["asin"]}')
+    fields = {"Ids": ", ".join(identifiers), "Tagi": gr["Tagi"]}
+    fields.update({key: value for key, value in edition.items() if key not in ("isbn", "asin", "Tagi")})
+    for key in ("Opis", "Tytuł oryginału"):
+        fields[key] = fields[key] or gr[key]
+    fields["source_titles"] = {"lc": lc["Tytuł"], "gr": gr["Tytuł"]}
+    fields["Język"] = normalized_language(fields["Język"])
+    for book in (lc, gr):
+        book["Język"] = normalized_language(book["Język"])
     source = "Lubimyczytać" if use_lubimy else "Goodreads"
     warning = "" if isbn else f"{source} — brak jednoznacznego, poprawnego ISBN."
+    if lc["Tytuł"] and gr["Tytuł"]:
+        def normalize(value):
+            return " ".join(value.casefold().split())
+
+        check = ("Autorzy", "Numer tomu", "Język", "Wydawca", "isbn")
+        conflicts = [key for key in check if lc[key] and gr[key] and normalize(lc[key]) != normalize(gr[key])]
+        if normalize(gr["Tytuł"]) not in {normalize(lc["Tytuł"]), normalize(lc["Tytuł oryginału"])}:
+            conflicts.insert(0, "Tytuł")
+        if conflicts:
+            warning = ("Sprawdź zgodność wydań. Różnice w polach " + ", ".join(conflicts) + ". " + warning).strip()
+            fields["conflicts"] = conflicts
+    fields["editions"] = {key: book for key, book in (("lc", lc), ("gr", gr)) if book["Tytuł"]}
     return fields, warning
 

@@ -1,0 +1,31 @@
+<dialog class="cover-dialog" id="pair">
+    <form class="cover-dialog-bar" method="dialog">
+        <strong data-en="Current / New · 100%">Obecna / Nowa · 100%</strong>
+        <button class="quiet" data-en="Close">Zamknij</button>
+    </form>
+    <div class="pair-grid">
+        <div>
+            <img alt="Obecna">
+        </div>
+        <div>
+            <img alt="Nowa">
+        </div>
+    </div>
+</dialog>
+<dialog aria-labelledby="cover-dialog-title" class="cover-dialog" id="cover-dialog">
+    <header class="cover-dialog-bar">
+        <div>
+            <h2 data-en="Cover preview" id="cover-dialog-title">Podgląd okładki</h2>
+            <p class="mini" id="cover-dialog-size"></p>
+        </div>
+        <div class="cover-dialog-actions">
+            <button aria-pressed="false" class="quiet" data-en="Actual size (100%)" id="cover-scale" type="button">Rozmiar rzeczywisty (100%)</button>
+            <form method="dialog">
+                <button autofocus="" class="quiet" data-en="Close" type="submit">Zamknij</button>
+            </form>
+        </div>
+    </header>
+    <div class="cover-stage">
+        <img alt="" id="cover-large"/>
+    </div>
+</dialog>

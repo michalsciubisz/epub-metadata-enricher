@@ -1,5 +1,13 @@
 # Changelog
 
+- 2026-12-30-003 — Added an interactive field map with sample edition pages and live profile previews.
+
+- 2026-12-30-002 — Added [source profiles](../README.md#source-profiles), per-field priority, separate identifier rules and profile selection in the app and demo.
+
+- 2026-12-30-001 — Split the [frontend into shared modules](frontend.md) for the application and offline demo. Restore the selected report filter when OPF synchronization makes its column available again.
+
+- 2026-12-29-001 — [Metadata Studio navigation, full-size covers, audit and review safeguards](changelogs/2026-12-29-001-studio.md)
+
 - 2026-12-26-002 — Moved workflow shortcuts to Ctrl+Shift+5/6/7/8/9 to avoid the AltGr conflict on Polish keyboards.
 
 - 2026-12-26-001 — Unified workflow shortcuts as Ctrl+Alt+C/V/B/N/M and documented the view and action for each shortcut.

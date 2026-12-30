@@ -1,0 +1,31 @@
+<header class="top">
+    <div class="brand">
+        <span aria-hidden="true" class="brandmark">
+        <svg fill="none" stroke="currentColor" stroke-width="1.7" viewbox="0 0 24 24">
+            <path d="M4 5h7v15H4zM13 5h7v15h-7zM7 9h1m8 0h1M7 12h1m8 0h1"></path>
+        </svg>
+        </span>
+        <div>
+            <strong>Metadata Studio</strong><small>Calibre</small>
+        </div>
+    </div>
+    <nav class="modules" aria-label="Moduły">
+        <button id="open-editor" aria-current="page" data-en="Editor">Edytor</button>
+        <button data-view="report" data-en="Library">Biblioteka</button>
+        <button id="open-covers" data-view="covers" data-en="Covers">Okładki</button>
+        <button data-view="history" data-en="History">Historia</button>
+        <button data-view="profiles" data-en="Configuration">Konfiguracja</button>
+    </nav>
+    <div class="header-actions">
+        <label class="sr-only" data-en="Interface language" for="language">Język interfejsu</label>
+        <select class="quiet" id="language">
+            <option value="pl">Polski</option>
+            <option value="en">English</option>
+        </select>
+        <button aria-pressed="false" class="quiet" data-en="◐ Theme" id="theme" type="button">◐ Motyw</button>
+        <button aria-haspopup="dialog" class="quiet" id="library-settings" type="button">
+            <span aria-hidden="true">⚙</span>
+            <span class="sr-only" data-en="Library settings">Ustawienia biblioteki</span>
+        </button>
+    </div>
+</header>

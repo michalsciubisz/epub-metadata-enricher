@@ -1,0 +1,29 @@
+.metrics button:hover,#breakdown button:hover,#gallery article:hover {
+    border-color: var(--accent);
+    box-shadow: 0 3px 12px #1637330c;
+}
+#gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill,minmax(163px,1fr));
+    gap: 14px;
+    margin-top: 18px;
+}
+#gallery article { display: flex; flex-direction: column; align-items: flex-start; }
+.thumb {
+    height: 205px;
+    width: 100%;
+    background: var(--soft);
+    display: grid;
+    place-items: center;
+    margin-bottom: 12px;
+    border-radius: 7px;
+}
+.thumb img { max-height: 180px; max-width: 100%; box-shadow: 0 4px 10px #101f3324; border-radius: 2px; }
+#gallery button { margin-top: auto; padding-top: 10px; }
+
+@media (max-width:580px) {
+    #gallery { grid-template-columns: 1fr 1fr; gap: 6px; }
+    #gallery article { padding: 7px; }
+    .thumb { height: 150px; }
+    .thumb img { max-height: 130px; }
+}

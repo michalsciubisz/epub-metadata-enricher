@@ -6,3 +6,5 @@ tests/
 /.metadata-filler-settings.json
 /.metadata-filler-settings.json.*
 /mockup/old_design/
+/reports/
+/.studio/

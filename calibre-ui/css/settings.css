@@ -1,0 +1,6 @@
+.settings-dialog { width: min(520px, calc(100vw - 24px)); overflow: visible; }
+.settings-dialog form { padding: 22px; }
+.settings-dialog h2 { margin-bottom: 16px; }
+.settings-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.cover-dialog,.settings-dialog { border-radius: 12px; }
+#layout { width: 100%; }

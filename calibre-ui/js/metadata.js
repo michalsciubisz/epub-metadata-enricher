@@ -32,12 +32,14 @@ Studio.createMetadata = function (app) {
         group.append(title);
         for (const [label, labelEn, key, rows, dataKey = label] of entries) {
             const row = document.createElement("div");
+            row.dataset.key = dataKey;
             row.className = rows ? "field long" : "field";
             const caption = document.createElement("label");
             const input = document.createElement(rows ? "textarea" : "input");
             input.id = "f-" + key;
             if (rows) input.rows = rows;
             caption.htmlFor = input.id;
+            input.addEventListener("input", () => delete caption.dataset.origin);
             const copy = document.createElement("button");
             copy.className = "copy";
             copy.innerHTML = copyIcon;
@@ -99,7 +101,7 @@ Studio.createMetadata = function (app) {
             let visible = 0;
             for (const row of group.querySelectorAll(".field")) {
                 const value = row.querySelector("input, textarea").value;
-                row.hidden = !(row.querySelector("label").textContent + " " + value).toLocaleLowerCase().includes(query);
+                row.hidden = !app.profiles.enabled(row.dataset.key) || !(row.querySelector("label").textContent + " " + value).toLocaleLowerCase().includes(query);
                 visible += Number(!row.hidden);
             }
             group.hidden = visible === 0;
@@ -110,7 +112,7 @@ Studio.createMetadata = function (app) {
 
     byId("metadata-search").addEventListener("input", filterMetadata);
     byId("copy-all").addEventListener("click", () => copyText([...fields]
-        .filter(([, input]) => input.value.trim())
+        .filter(([key, input]) => app.profiles.enabled(key) && input.value.trim())
         .map(([label, input]) => label + ": " + input.value).join("\n")));
 
     function refreshLanguage() {
@@ -139,6 +141,11 @@ Studio.createMetadata = function (app) {
         list.replaceChildren();
         byId("editions").hidden = Object.keys(fieldsBySource).length < 2;
         for (const [label, input] of fields) {
+            const sources = data.fields.origins?.[label] || [];
+            const caption = input.labels[0];
+            if (sources.length) caption.dataset.origin = sources.map(s => s === "lc" ? "Lubimyczytać" : "Goodreads").join(" + ");
+            else delete caption.dataset.origin;
+            if (!app.profiles.enabled(label)) continue;
             const row = node("div");
             row.append(node("strong", label));
             for (const [source, edition] of Object.entries(fieldsBySource)) {
@@ -155,8 +162,9 @@ Studio.createMetadata = function (app) {
                 };
                 row.append(button);
             }
-            list.append(row);
+            if (row.querySelector("button:not(:disabled)")) list.append(row);
         }
+        if (!list.childElementCount) byId("editions").hidden = true;
     }
 
     return {

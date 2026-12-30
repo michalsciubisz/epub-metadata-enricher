@@ -7,6 +7,8 @@ Start the local app with `.\venv\Scripts\python.exe main.py`. The app and the of
 | Feature | HTML in `views/` | JavaScript in `js/` | Styles in `css/` |
 | --- | --- | --- | --- |
 | Navigation and keyboard shortcuts | header, navigation, shortcuts | navigation | navigation |
+| Interactive example pages | profiles | source-map | source-map |
+| Source profiles and per-field fallback | profiles, sources | profiles, profile-rules | profiles |
 | Source forms and loading a book | sources | sources | sources |
 | Field definitions, editions and previews | metadata | metadata | metadata |
 | Review and approved changes | comparison | comparison, save | comparison |
@@ -16,7 +18,7 @@ Start the local app with `.\venv\Scripts\python.exe main.py`. The app and the of
 | Change history | history | history | history |
 | Language, theme, layout and library location | header, settings | settings | settings, layouts |
 
-Shared DOM, translation, notification and clipboard helpers live in `js/ui.js`. Put requests in `js/api.js`. Use `css/base.css` for theme variables and `css/components.css` for reusable controls. The import order in `style.css` places layout overrides last.
+Shared DOM, translation, notification and clipboard helpers live in `js/ui.js`. Put requests in `js/api.js`. Use `css/base.css` for theme variables and `css/components.css` for reusable controls. The import order in `style.css` places layout overrides after shared controls. Profile styles include the final navigation adjustments.
 
 ## Startup and data flow
 

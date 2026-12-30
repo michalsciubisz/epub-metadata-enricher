@@ -75,6 +75,7 @@ Studio.createSources = function (app) {
         for (const control of [...sourceInputs, ...sourceToggles, ...clearButtons, byId("refresh-source-links"), extractButton]) {
             control.disabled = locked;
         }
+        app.profiles.lock(locked);
     }
 
     for (const input of sourceInputs) {
@@ -135,8 +136,8 @@ Studio.createSources = function (app) {
     }
 
     extractButton.addEventListener("click", async () => {
-        const useLc = byId("lc-enabled").checked;
-        const useGr = byId("gr-enabled").checked;
+        const useLc = app.profiles.allowed("lc") && byId("lc-enabled").checked;
+        const useGr = app.profiles.allowed("gr") && byId("gr-enabled").checked;
         const activeInputs = [useLc && byId("lc-url"), useGr && byId("gr-url"), byId("opf-path")];
         const invalid = activeInputs.find((input) => input && !input.validity.valid);
         if (invalid) {
@@ -188,11 +189,13 @@ Studio.createSources = function (app) {
                 return;
             }
             app.comparison.resetReview();
+            app.profiles.resolve(data);
             app.metadata.renderEditions(data);
             for (const [label, input] of app.metadata.fields) {
                 input.value = data.fields[label] || "";
             }
             byId("f-date").value = data.fields["Data wydania"] || data.fields["Published on"] || "";
+            app.metadata.filterMetadata();
             state.fetchedSources = [["lc", "Lubimyczytać"], ["gr", "Goodreads"]]
                 .filter(([key]) => data.fields.source_titles?.[key])
                 .map(([, name]) => name);
@@ -246,7 +249,7 @@ Studio.createSources = function (app) {
         if (!direct) state.reportSelection = {folder:book.folder,root:state.reportData.library_root,field:app.library.reportField.value,scroll:window.scrollY};
         app.navigation.navigate("sources", false);
         if (direct) extractButton.click();
-        else byId("gr-url").focus();
+        else byId(app.profiles.allowed("gr") ? "gr-url" : "lc-url").focus();
     }
 
     return {

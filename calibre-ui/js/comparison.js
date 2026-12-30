@@ -25,7 +25,7 @@ Studio.createComparison = function (app) {
             section.append(groupTitle);
             container.append(section);
             for (const [label, en, key, , dataKey = label] of entries) {
-                if (!(dataKey in current)) continue;
+                if (!app.profiles.enabled(dataKey) || !(dataKey in current)) continue;
                 const row = document.createElement("div");
                 row.className = "sync-row";
                 const pick = document.createElement("input");
@@ -50,7 +50,7 @@ Studio.createComparison = function (app) {
                 const edit = document.createElement(key === "description" || key === "ids" ? "textarea" : "input");
                 edit.value = proposal.value;
                 edit.setAttribute("aria-label", afterLabel.textContent + " · " + caption.textContent);
-                edit.addEventListener("input", () => { proposal.value = edit.value; app.metadata.preview(); updateReviewState(); });
+                edit.addEventListener("input", () => { proposal.value = edit.value; delete proposal.labels[0].dataset.origin; app.metadata.preview(); updateReviewState(); });
                 pick.addEventListener("change", updateReviewState);
                 after.append(afterLabel, edit);
                 let mode;
@@ -59,7 +59,9 @@ Studio.createComparison = function (app) {
                     mode.className = "quiet merge-mode";
                     mode.setAttribute("aria-label", translate("Sposób zapisu ", "Save mode ") + caption.textContent);
                     mode.add(new Option(translate("Scal z obecnymi", "Merge with current"), "merge"));
-                    mode.add(new Option(translate("Zastąp całość", "Replace all"), "replace"));
+                    if (dataKey !== "Ids" || app.profiles.allowIdReplacement()) {
+                        mode.add(new Option(translate("Zastąp całość", "Replace all"), "replace"));
+                    }
                     mode.value = previousModes.get(dataKey) || "merge";
                     mode.addEventListener("change", updateReviewState);
                     after.append(mode);
@@ -81,6 +83,7 @@ Studio.createComparison = function (app) {
                 reviewFields.set(dataKey, {pick, edit, mode, row, badge, caption, decision, current: current[dataKey], description: key === "description"});
             }
         }
+        for (const section of [...container.children]) if (!section.querySelector(".sync-row")) section.remove();
         renderReviewJumps(container);
         byId("sync-review").hidden = false;
         app.metadata.updateCoverSearch(current);
@@ -110,7 +113,7 @@ Studio.createComparison = function (app) {
         const modes = {};
         const replacements = [];
         for (const [key, row] of reviewFields) {
-            if (!row.pick.checked || !["missing", "changed"].includes(fieldState(row))) continue;
+            if (!app.profiles.enabled(key) || !row.pick.checked || !["missing", "changed"].includes(fieldState(row))) continue;
             fields[key] = row.edit.value;
             if (!row.mode) continue;
             modes[key] = row.mode.value;

@@ -1,0 +1,39 @@
+<section class="panel view-off" id="profiles">
+    <fieldset id="profile-editor" disabled>
+        <div class="profile-bar">
+            <label><span data-en="Saved profiles">Zapisane profile</span><select id="profile-list"></select></label>
+            <button class="quiet" id="profile-copy" data-en="Duplicate">Duplikuj</button>
+            <button class="quiet" id="profile-new" data-en="New profile">Nowy profil</button>
+            <button class="textbtn" id="profile-delete" data-en="Delete">Usuń</button>
+        </div>
+        <div class="profile-bar">
+            <label><span data-en="Profile name">Nazwa profilu</span><input id="profile-name" maxlength="80"></label>
+            <button class="primary" id="profile-save" data-en="Save and use">Zapisz i użyj</button>
+            <button class="quiet" id="profile-reset" data-en="Undo edits">Cofnij edycję</button>
+        </div>
+        <p id="profile-help"></p>
+        <details id="source-map" open>
+            <summary data-en="Where does this field come from?">Skąd pochodzi to pole?</summary>
+            <p class="mini" data-en="Illustrative edition pages. Pick a field or click a row. Click a shared row again to switch fields.">Schemat stron z przykładowymi danymi. Wybierz pole lub kliknij wiersz. Ponowne kliknięcie wspólnego wiersza przełącza pola.</p>
+            <div class="map-result">
+                <label><span data-en="Calibre field">Pole Calibre</span><select id="map-field"></select></label>
+                <div aria-live="polite">
+                    <small id="map-route"></small>
+                    <strong id="map-output"></strong>
+                    <div id="map-note"></div>
+                </div>
+            </div>
+            <div class="map-pages">
+                <article id="map-lc"></article>
+                <article id="map-gr"></article>
+            </div>
+        </details>
+        <div class="tools">
+            <strong id="profile-count"></strong>
+            <button class="textbtn" id="profile-all" data-en="Enable all">Włącz wszystkie</button>
+            <button class="textbtn" id="profile-none" data-en="Disable all">Wyłącz wszystkie</button>
+        </div>
+        <div id="profile-rules"></div>
+        <p class="mini" data-en="Partial identifier profiles only allow merging. ASIN requires matching ISBNs when both editions are loaded.">Gdy część identyfikatorów jest wyłączona, dostępne jest tylko scalanie. Przy dwóch wydaniach ASIN wymaga zgodnych numerów ISBN.</p>
+    </fieldset>
+</section>

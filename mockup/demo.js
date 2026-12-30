@@ -15,10 +15,23 @@ function demoResponse(data, ok = true) {
     return {ok, json: async () => structuredClone(data)};
 }
 
+let demoProfiles = {items:[], active:"default"};
+
 Studio.demoRequest = async (url,options) => {
     const data = options?.body ? JSON.parse(options.body) : {};
     const record = demoRecordAt(data.path || data.folder);
     switch(url) {
+        case "/api/calibre/profiles": {
+            const key = "studio-demo-profiles";
+            if (data.items) demoProfiles = data;
+            try {
+                if (data.items) localStorage.setItem(key, JSON.stringify(data));
+                else demoProfiles = JSON.parse(localStorage.getItem(key) || "null") || demoProfiles;
+            } catch {
+                // Storage may be unavailable for local files. Keep this session usable.
+            }
+            return demoResponse(demoProfiles);
+        }
         case "/api/calibre/preferences":
             if (data.appearance) demoPrefs = data.appearance;
             return demoResponse({appearance:demoPrefs,limit:[1650,2200]});
@@ -37,7 +50,7 @@ Studio.demoRequest = async (url,options) => {
             fields.editions = {};
             if (data["lc-url"]) fields.editions.lc = {...fields,editions:null, isbn:"9788381883291"};
             else fields.source_titles.lc = "";
-            if (data["gr-url"]) fields.editions.gr = {...fields,editions:null,"Tytuł":"Dune","Język":"English"};
+            if (data["gr-url"]) fields.editions.gr = {...fields,editions:null,"Tytuł":"Dune","Język":"English",isbn:"9780441172719",Wydawca:"Ace",Opis:"On the desert planet Arrakis, Paul Atreides faces his destiny."};
             else {fields.source_titles.gr = "";fields.Tagi = "";}
             return demoResponse({fields,record:data.path ? record:null});
         }

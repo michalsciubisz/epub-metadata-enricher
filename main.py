@@ -8,6 +8,7 @@ from tools.calibre_sync import BookFolderInUse, sync_request
 from tools.library_report import DEFAULT_FIELD, LIBRARY_ROOT, library_report, synchronize_opf
 
 from tools.frontend import UI, frontend_assets, index_html
+from tools.profiles import profiles
 from tools.activity import preferences, history
 from tools.library_audit import cover_limit, library_thumbnail
 from tools.library_settings import read_library_root, save_library_root
@@ -71,7 +72,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(403)
             return
         if self.path not in (
-            "/api/calibre/preferences", "/api/calibre/thumbnail", "/api/calibre/history",
+            "/api/calibre/profiles", "/api/calibre/preferences", "/api/calibre/thumbnail", "/api/calibre/history",
             "/api/extract", "/api/calibre/read", "/api/calibre/save",
             "/api/calibre/report", "/api/calibre/report-sync", "/api/calibre/settings",
         ):
@@ -91,6 +92,9 @@ class Handler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(length))
             if not isinstance(payload, dict):
                 raise ValueError("Brakuje pól formularza.")
+            if self.path == "/api/calibre/profiles":
+                self.send_json(200, profiles(LOCAL, payload))
+                return
             if self.path == "/api/calibre/preferences":
                 self.send_json(200, {"appearance": preferences(LOCAL, payload.get("appearance")),
                                      "limit": cover_limit()})

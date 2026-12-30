@@ -7,6 +7,7 @@ Studio.createNavigation = function (app) {
     let lastEditor = "sources";
 
     const viewTitles = {
+        profiles: ["Profile pobierania", "Source profiles"],
         sources: ["Źródła danych", "Data sources"],
         results: ["Pobrane metadane", "Fetched metadata"],
         "sync-panel": ["Porównanie i zapis", "Compare and save"],
@@ -17,6 +18,7 @@ Studio.createNavigation = function (app) {
     const viewButtons = [...document.querySelectorAll("[data-view]")];
 
     const viewDescriptions = {
+        profiles: ["Wybierz pola i ustal kolejność źródeł dla każdego z nich.", "Choose fields and set source priority for each one."],
         covers: ["Wybierz książkę, aby porównać i wymienić okładkę.", "Choose a book to review or replace its cover."],
         history: ["Ostatnie 200 zapisów w tej aplikacji. Przywracane wartości sprawdzisz przed zapisem.", "The last 200 saves. Review previous values before saving."],
         sources: ["Wybierz źródła i przygotuj dane książki do edycji.", "Choose sources and prepare book metadata."],
@@ -84,7 +86,7 @@ Studio.createNavigation = function (app) {
         const loaded = !byId("results").hidden || !byId("sync-panel").hidden;
         const current = state.calibreRecord?.current;
         const steps = state.savedReview ? 3 : state.calibreRecord ? 2 : loaded ? 1 : 0;
-        byId("page-eyebrow").textContent = stage < 0 ? translate("BIBLIOTEKA", "LIBRARY") :
+        byId("page-eyebrow").textContent = state.activeView === "profiles" ? translate("KONFIGURACJA", "CONFIGURATION") : stage < 0 ? translate("BIBLIOTEKA", "LIBRARY") :
             translate("EDYTOR  /  ", "EDITOR  /  ") + String(stage + 1).padStart(2, "0");
         byId("page-desc").textContent = translate(...viewDescriptions[state.activeView]);
         byId("side-title").textContent = loaded

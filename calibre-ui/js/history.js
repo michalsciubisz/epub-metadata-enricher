@@ -33,7 +33,7 @@ Studio.createHistory = function (app) {
             app.sources.sourceInputs.forEach(input=>input.value="");
             state.reviewedPath = app.sources.opfPathInput.value = entry.folder;
             app.sources.rememberSources();
-            for (const [k,input] of app.metadata.fields) input.value = entry.old[k] || "";
+            for (const [k,input] of app.metadata.fields) input.value = app.profiles.enabled(k) ? entry.old[k] || "" : "";
             state.calibreRecord = record;
             byId("sync-panel").hidden = false;
             app.comparison.renderCalibreReview(new Set());

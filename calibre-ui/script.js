@@ -18,6 +18,7 @@
     app.history = Studio.createHistory(app);
     app.navigation = Studio.createNavigation(app);
     app.settings = Studio.createSettings(app);
+    app.profiles = Studio.createProfiles(app);
     Studio.bindSave(app);
 
     app.ui.updateLanguage();

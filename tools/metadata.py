@@ -216,6 +216,19 @@ def goodreads_metadata(soup, book_id):
     }
 
 
+def normalized_language(language):
+    return {
+        "polski": "Polish", "pl": "Polish", "pol": "Polish",
+        "angielski": "English", "en": "English", "eng": "English",
+        "niemiecki": "German", "de": "German", "deu": "German",
+        "francuski": "French", "fr": "French", "fra": "French",
+        "hiszpański": "Spanish", "es": "Spanish", "spa": "Spanish",
+        "włoski": "Italian", "it": "Italian", "ita": "Italian",
+        "ukraiński": "Ukrainian", "uk": "Ukrainian", "ukr": "Ukrainian",
+        "rosyjski": "Russian", "ru": "Russian", "rus": "Russian",
+    }.get(language.casefold(), language)
+
+
 def extract(lubimy_url, lubimy_html, goodreads_url, goodreads_html):
     lc_url, _ = book_url(lubimy_url, *LUBIMYCZYTAC)
     gr_url, gr_id = book_url(goodreads_url, *GOODREADS)
@@ -240,17 +253,9 @@ def extract(lubimy_url, lubimy_html, goodreads_url, goodreads_html):
     for key in ("Opis", "Tytuł oryginału"):
         fields[key] = fields[key] or gr[key]
     fields["source_titles"] = {"lc": lc["Tytuł"], "gr": gr["Tytuł"]}
-    language = fields["Język"]
-    fields["Język"] = {
-        "polski": "Polish", "pl": "Polish", "pol": "Polish",
-        "angielski": "English", "en": "English", "eng": "English",
-        "niemiecki": "German", "de": "German", "deu": "German",
-        "francuski": "French", "fr": "French", "fra": "French",
-        "hiszpański": "Spanish", "es": "Spanish", "spa": "Spanish",
-        "włoski": "Italian", "it": "Italian", "ita": "Italian",
-        "ukraiński": "Ukrainian", "uk": "Ukrainian", "ukr": "Ukrainian",
-        "rosyjski": "Russian", "ru": "Russian", "rus": "Russian",
-    }.get(language.casefold(), language)
+    fields["Język"] = normalized_language(fields["Język"])
+    for book in (lc, gr):
+        book["Język"] = normalized_language(book["Język"])
     source = "Lubimyczytać" if use_lubimy else "Goodreads"
     warning = "" if isbn else f"{source} — brak jednoznacznego, poprawnego ISBN."
     if lc["Tytuł"] and gr["Tytuł"]:

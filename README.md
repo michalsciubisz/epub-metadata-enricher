@@ -36,6 +36,20 @@ The extension sends the open tab's HTML to the local app. If it finds no matchin
 
 Use **Editor** for a single book, **Library** for the audit and work queue, **Covers** for image review and **History** to revisit earlier saves. The gear opens the library path and layout settings. Automatic layout adapts to the editor step and screen size.
 
+### Source profiles
+
+Open **Configuration** to create a profile or duplicate a preset. Choose a unique name, enable the fields you need and select their source order. **Save and use** activates the profile. The selector in **Sources** switches saved profiles. Switching clears the current proposal after confirmation if you have unsaved edits. Load the book again to apply the new rules.
+
+- **Standard** uses the original edition selection.
+- **Polish edition** uses Lubimyczytać for ISBN, title and publication details. Authors, original title and description can fall back to Goodreads. Tags come from Goodreads.
+- **English edition** uses only Goodreads.
+
+Open **Where does this field come from?** to see illustrative edition pages. Select a Calibre field or click a row on either page. Clicking a shared row again cycles through its fields. The preview uses sample values and updates as you edit a profile.
+
+A single source leaves a missing value blank. An arrow allows the second source only when the first value is empty. The original title can also use the Goodreads book title. Fields the parser supports on just one site show only that option. ISBN, ASIN, Goodreads ID and the Lubimyczytać URL have individual switches. Profiles with a partial identifier selection only support merging into existing Calibre identifiers.
+
+Unused sites are skipped. The app parses each requested page, then applies field rules before showing results and preparing the comparison. Review and approve the proposed changes before saving to Calibre. Profiles are selected manually and stored in `.studio/profiles.json` across restarts. The offline demo uses separate browser storage.
+
 ### Library audit
 
 **Scan library** reads the existing OPF snapshots and adjacent files. Scanning leaves the books unchanged. The separate **Synchronize OPF files** action regenerates Calibre backups after confirmation. Use it only when you want to bring the snapshots up to date. Books without a metadata.opf file are outside the scan.
